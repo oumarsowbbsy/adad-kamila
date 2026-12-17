@@ -6,6 +6,7 @@ import {LanguageService} from '../../core/services/language.service';
 import {SubscriptionApi, SubscriptionOffer} from '../../core/services/subscription.api';
 import {TranslatePipe} from '../../core/i18n/translation-pipes';
 import {paymentMethodTiles, priceWithCurrency, rememberPremiumIntent} from './subscription-card.component';
+import {SubscriptionPage, SUBSCRIBE_OUTSIDE_APP} from '../../core/subscription-page';
 
 /**
  * Fenêtre « Débloquez Premium » affichée quand les essais gratuits sont épuisés (retour client du 25/11/2026) :
@@ -13,6 +14,7 @@ import {paymentMethodTiles, priceWithCurrency, rememberPremiumIntent} from './su
  * - Compte connecté : `subscribe` est émis et la page ouvre le panneau de paiement de la carte Premium.
  * - Visiteur : les moyens de paiement sont présentés ; un compte est nécessaire pour payer (le code de référence
  *   sert à activer l'abonnement). Le choix est mémorisé : après la connexion, le panneau de paiement s'ouvre.
+ * - iPhone : « S'abonner » ouvre la page d'abonnement du site dans le navigateur (paiement hors de l'application).
  * Rien n'est affiché si l'offre est désactivée.
  */
 @Component({
@@ -41,7 +43,8 @@ import {paymentMethodTiles, priceWithCurrency, rememberPremiumIntent} from './su
               <li>{{ 'Sans publicité' | translate }}</li>
               <li>{{ 'Sans renouvellement automatique' | translate }}</li>
             </ul>
-            <ion-button class="cta" expand="block" (click)="subscribeClicked()">{{ 'S’abonner' | translate }}</ion-button>
+            <ion-button class="cta" expand="block" (click)="subscribeClicked()">{{ (outside ? 'S’abonner sur le site' : 'S’abonner') | translate }}</ion-button>
+            @if (outside) { <p class="note">{{ 'La page d’abonnement s’ouvre dans votre navigateur. Connectez-vous avec le même compte.' | translate }}</p> }
             <button type="button" class="later" (click)="closed.emit()">{{ 'Plus tard' | translate }}</button>
           } @else {
             <h3 id="paywall-title">{{ 'Moyens de paiement' | translate }}</h3>
@@ -107,6 +110,8 @@ export class PremiumPaywallComponent implements OnInit, OnDestroy {
   readonly closed = output<void>();
   readonly offer = signal<SubscriptionOffer | null>(null);
   readonly step = signal<'offer' | 'methods'>('offer');
+  readonly outside = inject(SUBSCRIBE_OUTSIDE_APP);
+  private readonly page = inject(SubscriptionPage);
   readonly price = computed(() => priceWithCurrency(this.offer()?.priceLabel ?? '', value => this.language.number(value)));
   readonly methods = computed(() => { const o = this.offer(); return o ? paymentMethodTiles(o) : []; });
 
@@ -130,6 +135,7 @@ export class PremiumPaywallComponent implements OnInit, OnDestroy {
   @HostListener('document:keydown.escape') onEscape() { if (this.offer()) this.closed.emit(); }
 
   subscribeClicked(): void {
+    if (this.outside) { void this.page.open(); this.closed.emit(); return; }
     if (this.auth.authenticated()) this.subscribe.emit();
     else this.step.set('methods');
   }

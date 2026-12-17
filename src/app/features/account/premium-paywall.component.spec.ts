@@ -6,16 +6,18 @@ import {HttpTestingController, provideHttpClientTesting} from '@angular/common/h
 import {AuthService} from '../../core/services/auth.service';
 import {PremiumPaywallComponent} from './premium-paywall.component';
 import {hasPremiumIntent} from './subscription-card.component';
+import {SUBSCRIBE_OUTSIDE_APP, SubscriptionPage} from '../../core/subscription-page';
 
 const offer = {enabled: true, whatsappNumber: '221760000000', durationMonths: 12, priceLabel: '30000', paypalMeUrl: '', mobileMoneyNumber: '221760000000'};
 
 describe('PremiumPaywallComponent', () => {
-  afterEach(() => { document.querySelectorAll('.layer').forEach(e => e.remove()); localStorage.clear(); });
+  afterEach(() => { document.querySelectorAll('.layer').forEach(e => e.remove()); localStorage.clear(); vi.restoreAllMocks(); });
 
-  async function create(authenticated: boolean) {
+  const page = {open: vi.fn(async () => undefined)};
+  async function create(authenticated: boolean, outside = false) {
     const auth = {authenticated: signal(authenticated), available: signal(true), busy: signal(false), login: vi.fn(), register: vi.fn()};
     TestBed.configureTestingModule({imports: [PremiumPaywallComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting(), {provide: AuthService, useValue: auth}]});
+      providers: [provideHttpClient(), provideHttpClientTesting(), {provide: AuthService, useValue: auth}, {provide: SUBSCRIBE_OUTSIDE_APP, useValue: outside}, {provide: SubscriptionPage, useValue: page}]});
     const fixture = TestBed.createComponent(PremiumPaywallComponent);
     fixture.componentRef.setInput('limit', 5);
     fixture.detectChanges();
@@ -45,5 +47,17 @@ describe('PremiumPaywallComponent', () => {
     fixture.componentInstance.subscribe.subscribe(subscribe);
     click('S’abonner');
     expect(subscribe).toHaveBeenCalled();
+  });
+
+  it('iPhone : « S’abonner sur le site » ouvre la page du site, sans paiement dans l’application', async () => {
+    const {fixture} = await create(true, true);
+    const subscribe = vi.fn(), closed = vi.fn();
+    fixture.componentInstance.subscribe.subscribe(subscribe);
+    fixture.componentInstance.closed.subscribe(closed);
+    expect(text()).toContain('La page d’abonnement s’ouvre dans votre navigateur');
+    click('S’abonner sur le site');
+    expect(page.open).toHaveBeenCalled();
+    expect(subscribe).not.toHaveBeenCalled();
+    expect(closed).toHaveBeenCalled();
   });
 });

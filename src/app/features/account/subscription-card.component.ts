@@ -6,6 +6,7 @@ import {LanguageService} from '../../core/services/language.service';
 import {RequestChannel, SubscriptionApi, SubscriptionOffer, SubscriptionStatus, whatsappLink} from '../../core/services/subscription.api';
 import {TranslatePipe} from '../../core/i18n/translation-pipes';
 import {legalUrl} from '../../core/legal';
+import {SubscriptionPage, SUBSCRIBE_OUTSIDE_APP} from '../../core/subscription-page';
 
 /** Ajoute « FCFA » à un tarif composé uniquement de chiffres (espaces, points ou virgules de milliers acceptés). */
 export function priceWithCurrency(label: string, format: (value: number) => string): string {
@@ -95,8 +96,9 @@ function takePremiumIntent(): boolean {
             </ul>
           }
           <ion-button class="cta" expand="block" [fill]="paid() ? 'outline' : 'solid'" (click)="open()">
-            {{ (paid() ? 'Renouveler mon abonnement' : 'S’abonner') | translate }}
+            {{ (paid() ? (outside ? 'Renouveler sur le site' : 'Renouveler mon abonnement') : (outside ? 'S’abonner sur le site' : 'S’abonner')) | translate }}
           </ion-button>
+          @if (outside) { <p class="outside-note">{{ 'La page d’abonnement s’ouvre dans votre navigateur. Connectez-vous avec le même compte.' | translate }}</p> }
         } @else if (!s.premium) {
           <p>{{ 'Pas d’abonnement actif.' | translate }}</p>
         }
@@ -236,6 +238,7 @@ function takePremiumIntent(): boolean {
       background: rgba(178, 138, 60, .18); color: var(--ak-gold-strong, #82621f); font-size: 12px; font-weight: 900; display: grid; place-items: center; }
     .cta { margin: 4px 0 0; --border-radius: 12px; font-weight: 800; }
     .reference { font-size: 12px; user-select: all; }
+    .outside-note { margin: 0; font-size: 12.5px; color: var(--ak-text-2); text-align: center; }
     [role=alert] { color: var(--ak-danger); }
 
     .sheet-layer { display: contents; }
@@ -345,7 +348,7 @@ export class SubscriptionCardComponent implements OnInit, OnDestroy {
   });
   readonly link = computed(() => {
     const s = this.status(); if (!s) return '';
-    const email = this.auth.email();
+    const email = this.auth.email() || this.api.handoff()?.email;
     const message = this.language.t(this.paid()
       ? 'Bonjour, je souhaite renouveler mon abonnement Premium Adad Kamila ({0} mois) avec un autre moyen de paiement que ceux proposés dans l’application. Pourriez-vous m’indiquer la marche à suivre ? Mon code de référence : {1}{2}. Merci.'
       : 'Bonjour, je souhaite souscrire à l’abonnement Premium Adad Kamila ({0} mois) avec un autre moyen de paiement que ceux proposés dans l’application. Pourriez-vous m’indiquer la marche à suivre ? Mon code de référence : {1}{2}. Merci.',
@@ -355,7 +358,7 @@ export class SubscriptionCardComponent implements OnInit, OnDestroy {
   /** Message WhatsApp pré-rempli pour envoyer la preuve d'un transfert Wave / Orange Money. */
   readonly proofLink = computed(() => {
     const s = this.status(), tile = this.tile(); if (!s || !tile) return '';
-    const email = this.auth.email();
+    const email = this.auth.email() || this.api.handoff()?.email;
     const message = this.language.t('Bonjour, je viens de payer mon abonnement Premium Adad Kamila avec {0}. Mon code : {1}{2}. Voici la capture du transfert.',
       [tile.name, s.reference, email ? ` (${email})` : '']);
     return whatsappLink(s.offer.whatsappNumber, message);
@@ -379,7 +382,13 @@ export class SubscriptionCardComponent implements OnInit, OnDestroy {
 
   @HostListener('document:keydown.escape') onEscape() { if (this.sheetOpen()) this.close(); }
 
-  open(): void { this.method.set(null); this.copied.set(null); this.sheetOpen.set(true); }
+  /** iPhone : l'abonnement se prend sur le site, dans le navigateur. */
+  readonly outside = inject(SUBSCRIBE_OUTSIDE_APP);
+  private readonly page = inject(SubscriptionPage);
+
+  open(): void {
+    if (this.outside) { void this.page.open(); return; }
+    this.method.set(null); this.copied.set(null); this.sheetOpen.set(true); }
   close(): void { this.sheetOpen.set(false); this.method.set(null); }
 
   /** Choix d'un moyen : seulement après l'acceptation des CGV ; prévient le propriétaire (cloche du back-office). */
