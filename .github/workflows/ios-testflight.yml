@@ -17,6 +17,15 @@ on:
         description: Version affichée dans l'App Store (par exemple 1.0.1)
         required: true
         default: "1.0"
+      runner:
+        description: Mac de GitHub (si le build reste en attente, essayer un autre)
+        type: choice
+        default: macos-latest
+        options:
+          - macos-latest
+          - macos-15
+          - macos-15-intel
+          - macos-26
   push:
     tags:
       - "ios-v*"
@@ -27,7 +36,8 @@ concurrency:
 
 jobs:
   testflight:
-    runs-on: macos-latest
+    # Un tag n'a pas de formulaire : il prend macos-latest.
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
     timeout-minutes: 60
     env:
       ADAD_SERVER_URL: https://adadkamila.com
