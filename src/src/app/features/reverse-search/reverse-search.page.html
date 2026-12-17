@@ -1,0 +1,62 @@
+<ion-header>
+  <ion-toolbar><ion-title>Trouver les correspondances</ion-title></ion-toolbar>
+</ion-header>
+<ion-content class="ion-padding">
+  <main class="reverse-search">
+    <section class="filters">
+      <label>Nombre <input type="number" min="0" step="1" [(ngModel)]="numberValue" /></label>
+      <label>Système <select [(ngModel)]="system">
+        <option value="maghrebin">Maghrébin</option><option value="oriental">Oriental</option>
+      </select></label>
+      <label>Version de l'alphabet <input [(ngModel)]="systemVersion" /></label>
+      <label>Version de normalisation <input [(ngModel)]="normalizationVersion" /></label>
+      <fieldset>
+        <legend>Catégories (aucune cochée = toutes)</legend>
+        <label *ngFor="let kind of kinds" class="kind">
+          <input type="checkbox" [checked]="hasType(kind)" (change)="toggleType(kind)" />{{ kind }}
+        </label>
+      </fieldset>
+      <details>
+        <summary>Limites de recherche</summary>
+        <label>Composants distincts (2–5) <input type="number" min="2" max="5" [(ngModel)]="maxElements" /></label>
+        <label>Multiplicateur maximal (2–100) <input type="number" min="2" max="100" [(ngModel)]="maxMultiplier" /></label>
+        <label>Candidats maximum (1–300) <input type="number" min="1" max="300" [(ngModel)]="maxCandidates" /></label>
+        <label>Résultats maximum (1–100) <input type="number" min="1" max="100" [(ngModel)]="maxResults" /></label>
+      </details>
+      <ion-button expand="block" [disabled]="loading" (click)="search()">
+        <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
+        {{ loading ? 'Recherche…' : 'Rechercher' }}
+      </ion-button>
+    </section>
+
+    <p class="error" role="alert" *ngIf="errorMessage">{{ errorMessage }}</p>
+    <section *ngIf="response as data" aria-live="polite">
+      <h2>Résultats pour {{ data.value }}</h2>
+      <p class="warning" *ngIf="data.truncated">Exploration partielle : une limite de recherche a été atteinte. Augmente les limites ou consulte la recherche exacte paginée.</p>
+      <p *ngIf="data.results.length === 0">Aucune correspondance trouvée dans le corpus visible.</p>
+      <article class="result" *ngFor="let result of data.results">
+        <header>
+          <strong dir="auto">{{ result.expression }}</strong>
+          <small>{{ result.type }} · {{ result.confidence === 'A_VERIFIED' ? 'A — Vérifié' : 'C — Généré, à valider' }}</small>
+        </header>
+        <p>{{ result.calculation }}</p>
+        <details>
+          <summary>Calcul et sources</summary>
+          <p *ngIf="result.known as known">Source : {{ known.source.type }} — {{ known.source.reference }}</p>
+          <ul *ngIf="result.components.length > 0">
+            <li *ngFor="let part of result.components">
+              <span dir="auto">{{ part.text }}</span> : {{ part.unitValue }} × {{ part.multiplier }}
+              · {{ part.source.type }} — {{ part.source.reference }}
+            </li>
+          </ul>
+        </details>
+        <ion-button fill="clear" size="small" (click)="copyResult(result)">Copier</ion-button>
+      </article>
+      <details *ngIf="data.factorPairs.length > 0">
+        <summary>Diviseurs mathématiques</summary>
+        <p>{{ data.factorPairs.length }} décompositions possibles avec les limites choisies</p>
+        <div *ngFor="let pair of data.factorPairs">{{ data.value }} = {{ pair.multiplier }} × {{ pair.factor }}</div>
+      </details>
+    </section>
+  </main>
+</ion-content>

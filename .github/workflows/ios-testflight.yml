@@ -1,0 +1,137 @@
+# Compile l'application iOS sur un Mac de GitHub, la signe et l'envoie sur TestFlight.
+# Ce fichier est à la racine du dépôt GitHub, qui ne contient que adad-mobile
+# (voir infra/github/push-mobile-to-github.sh dans le dépôt GitLab et docs/ios-github-actions.md).
+#
+# Secrets du dépôt GitHub (Settings → Secrets and variables → Actions) :
+#   APPLE_TEAM_ID                  identifiant d'équipe Apple (10 caractères)
+#   APP_STORE_CONNECT_KEY_ID       Key ID de la clé API App Store Connect
+#   APP_STORE_CONNECT_ISSUER_ID    Issuer ID
+#   APP_STORE_CONNECT_PRIVATE_KEY  contenu complet du fichier AuthKey_XXXX.p8
+# Variable facultative : BUILD_NUMBER_OFFSET, ajoutée au numéro de lancement si un build plus récent existe déjà chez Apple.
+name: iOS → TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version affichée dans l'App Store (par exemple 1.0.1)
+        required: true
+        default: "1.0"
+  push:
+    tags:
+      - "ios-v*"
+
+concurrency:
+  group: ios-testflight
+  cancel-in-progress: false
+
+jobs:
+  testflight:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      ADAD_SERVER_URL: https://adadkamila.com
+      PROJECT: ios/App/App.xcodeproj
+      SCHEME: App
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Dépendances
+        run: npm ci --no-audit --no-fund
+
+      - name: Application web (adresse du serveur intégrée)
+        run: npm run build:native
+
+      - name: Projet iOS
+        run: npx cap sync ios
+
+      - name: Version et numéro de build
+        run: |
+          set -eu
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then VERSION="${GITHUB_REF_NAME#ios-v}"; else VERSION="${{ inputs.version }}"; fi
+          # Apple refuse un numéro de build déjà envoyé : le numéro de lancement du workflow augmente à chaque fois.
+          BUILD=$(( ${{ github.run_number }} + ${{ vars.BUILD_NUMBER_OFFSET || 0 }} ))
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "BUILD=$BUILD" >> "$GITHUB_ENV"
+          echo "Version $VERSION (build $BUILD)"
+
+      - name: Clé API App Store Connect
+        env:
+          PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+        run: |
+          set -eu
+          KEY_PATH="$RUNNER_TEMP/AuthKey.p8"
+          printf '%s\n' "$PRIVATE_KEY" > "$KEY_PATH"
+          chmod 600 "$KEY_PATH"
+          echo "KEY_PATH=$KEY_PATH" >> "$GITHUB_ENV"
+
+      - name: Archive signée
+        env:
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+        run: |
+          set -eo pipefail
+          # Signature automatique : Xcode crée ou récupère le certificat et le profil avec la clé API.
+          xcodebuild archive \
+            -project "$PROJECT" -scheme "$SCHEME" -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID" \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD" \
+            | tee "$RUNNER_TEMP/archive.log" | grep -E "error:|warning: .*sign|\*\* ARCHIVE" || true
+          test -d "$RUNNER_TEMP/App.xcarchive"
+
+      - name: Envoi sur TestFlight
+        env:
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+        run: |
+          set -eo pipefail
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>${TEAM_ID}</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>uploadSymbols</key><true/>
+          </dict>
+          </plist>
+          EOF
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID" \
+            2>&1 | tee "$RUNNER_TEMP/export.log"
+          echo "Version $VERSION (build $BUILD) envoyée sur TestFlight."
+
+      - name: Journaux de compilation
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-logs
+          path: |
+            ${{ runner.temp }}/*.log
+          retention-days: 7
+
+      - name: Suppression de la clé
+        if: always()
+        run: rm -f "$RUNNER_TEMP/AuthKey.p8"

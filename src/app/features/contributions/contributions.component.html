@@ -1,0 +1,96 @@
+<section class="contributions">
+  <h1>{{ "Contributions" | translate }}</h1>
+  <p class="screen-intro">{{ "Vous connaissez un Istikhradj ? Proposez-le avec sa source pour vérification." | translate }}</p>
+  @if (!auth.authenticated()) {
+    <p class="hint">{{ "Connectez-vous pour proposer un Istikhradj et suivre son examen." | translate }}</p>
+    <ion-button [disabled]="!auth.available() || auth.busy()" (click)="auth.login()">{{ "Se connecter" | translate }}</ion-button>
+    <ion-button fill="outline" [disabled]="!auth.available() || auth.busy()" (click)="auth.register()">{{ "Créer un compte" | translate }}</ion-button>
+    @if (auth.error()) { <p class="error" role="alert">{{ (auth.error()) | translateError }}</p> }
+  } @else {
+    <div class="actions">
+      <ion-button [disabled]="busy()" (click)="newContribution()">{{ "Proposer un Istikhradj" | translate }}</ion-button>
+      <ion-button fill="outline" [disabled]="busy()" (click)="load()">{{ "Actualiser" | translate }}</ion-button>
+    </div>
+    <app-reputation-card></app-reputation-card>
+    @if (error()) { <p class="error" role="alert">{{ (error()) | translateError }}</p> }
+    @if (notice()) { <p class="notice" role="status">{{ (notice()) | translate }}</p> }
+    @if (busy()) { <ion-spinner [attr.aria-label]="&quot;Chargement&quot; | translate"></ion-spinner> }
+    @if (formVisible()) {
+      <form class="card" #contributionForm="ngForm" (ngSubmit)="save()">
+        <h2>{{ (editing() ? 'Corriger ma contribution' : 'Nouvelle contribution') | translate }}</h2>
+        <label for="contribution-text">{{ "Texte arabe" | translate }}</label>
+        <div class="dictation-field">
+          <textarea appLocalizedValidation id="contribution-text" name="text" lang="ar" dir="rtl" rows="4" maxlength="4000" required [(ngModel)]="draft.text"></textarea>
+          <app-dictation-button language="ar-SA" textLang="ar" label="Dicter le texte arabe" (dictated)="appendDictated($event)"></app-dictation-button>
+        </div>
+        <label for="contribution-value">{{ "Adad attendu" | translate }}</label>
+        <input appLocalizedValidation id="contribution-value" name="value" type="number" min="1" max="9007199254740991" step="1" required [(ngModel)]="draft.declaredValue">
+        <label for="contribution-type">{{ "Type" | translate }}</label>
+        <select id="contribution-type" name="type" [(ngModel)]="draft.type">
+          @for (type of typeOptions; track type[0]) { <option [value]="type[0]">{{ (type[1]) | translate }}</option> }
+        </select>
+        <label for="contribution-system">{{ "Système de calcul" | translate }}</label>
+        <select id="contribution-system" name="system" [(ngModel)]="draft.system">
+          <option value="maghrebin">{{ "Maghrébin" | translate }}</option><option value="oriental">{{ "Oriental" | translate }}</option>
+        </select>
+        @if (draft.type === 'QURAN') {
+          <label for="contribution-surah">{{ "Numéro de sourate" | translate }}</label>
+          <input appLocalizedValidation id="contribution-surah" name="surah" type="number" min="1" max="114" required [(ngModel)]="draft.surahNumber">
+          <label for="contribution-from">{{ "Numéro de verset" | translate }}</label>
+          <input appLocalizedValidation id="contribution-from" name="from" type="number" min="1" max="286" required [(ngModel)]="draft.ayahFrom">
+        }
+        <label for="contribution-source">{{ "Source ou référence (facultatif à l’envoi)" | translate }}</label>
+        <textarea appLocalizedValidation id="contribution-source" name="source" rows="2" maxlength="2000" [(ngModel)]="draft.sourceReference" [placeholder]="&quot;Ouvrage, auteur, page, lien ou référence…&quot; | translate"></textarea>
+        <p class="hint">{{ "Une source vérifiable sera nécessaire pour l’approbation." | translate }}</p>
+        <label for="contribution-comment">{{ "Commentaire (facultatif)" | translate }}</label>
+        <textarea appLocalizedValidation id="contribution-comment" name="comment" rows="3" maxlength="2000" [(ngModel)]="draft.comment"></textarea>
+        <label for="contribution-proof">{{ "Justificatif (facultatif, PDF, PNG ou JPEG, 2 Mo maximum)" | translate }}</label>
+        <input id="contribution-proof" type="file" accept="application/pdf,image/png,image/jpeg" (change)="chooseFile($event)">
+        @if (editing()?.proofName) {
+          <p>{{ "Justificatif actuel : {0}" | translate:[(editing()?.proofName)] }}</p>
+          <label class="check"><input type="checkbox" name="removeProof" [(ngModel)]="removeProof"> {{ "Retirer ce justificatif" | translate }}</label>
+        }
+        <p class="hint">{{ "Le calcul sera contrôlé automatiquement. Votre proposition reste privée pendant l’examen." | translate }}</p>
+        <div class="actions">
+          <ion-button type="submit" [disabled]="busy() || contributionForm.invalid">{{ (editing() ? 'Renvoyer pour examen' : 'Envoyer ma contribution') | translate }}</ion-button>
+          <ion-button fill="clear" [disabled]="busy()" (click)="formVisible.set(false)">{{ "Annuler" | translate }}</ion-button>
+        </div>
+      </form>
+    }
+    @if (selected(); as detail) {
+      <article class="card">
+        <h2>{{ (statuses[detail.entry.status]) | translate }}</h2>
+        @if (detail.entry.publishedId && detail.entry.status === 'APPROVED') { <p class="notice">{{ "Votre contribution a été publiée." | translate }}</p> }
+        <p dir="rtl" lang="ar" class="arabic">{{ detail.entry.content.text }}</p>
+        <p>{{ types[detail.entry.content.type] | translate }} · {{ detail.entry.content.system | translate }}</p>
+        <p>{{ "Adad attendu :" | translate }} <strong>{{ i18n.number(detail.entry.content.declaredValue) }}</strong> {{ "· Calcul vérifié :" | translate }} <strong>{{ i18n.number(detail.entry.calculatedValue) }}</strong></p>
+        @if (detail.entry.calculatedValue !== detail.entry.content.declaredValue) {
+          <p class="error">{{ "Le calcul ne correspond pas à l’Adad attendu. Corrigez le texte ou l’Adad avant approbation." | translate }}</p>
+        }
+        <p>{{ "Source : {0}" | translate:[(detail.entry.content.sourceReference || i18n.t("Non renseignée"))] }}</p>
+        @if (detail.entry.content.comment) { <p>{{ detail.entry.content.comment }}</p> }
+        @if (detail.entry.proofName) { <ion-button fill="outline" [disabled]="busy()" (click)="download(detail.entry)">{{ "Télécharger {0}" | translate:[(detail.entry.proofName)] }}</ion-button> }
+        @if (detail.entry.status === 'PENDING' || detail.entry.status === 'NEEDS_CORRECTION') {
+          <ion-button [disabled]="busy()" (click)="edit(detail.entry)">{{ "Corriger la contribution" | translate }}</ion-button>
+        }
+        <h3>{{ "Suivi de l’examen" | translate }}</h3>
+        <ol>
+          @for (event of detail.events; track event.revision) {
+            <li><strong>{{ (event.action === 'PUBLISHED' ? 'Publiée' : statuses[event.status]) | translate }}</strong> · {{ event.createdAt | localizedDate }}
+              @if (event.comment) { <p>{{ ['SUBMITTED', 'RESUBMITTED', 'PUBLISHED'].includes(event.action) ? i18n.t(event.comment) : event.comment }}</p> }
+            </li>
+          }
+        </ol>
+      </article>
+    }
+    <h2 class="section-title">{{ "Mes propositions" | translate }}</h2>
+    @for (entry of items(); track entry.id) {
+      <button class="proposal list-item" type="button" [disabled]="busy()" (click)="open(entry)">
+        <span><strong>{{ i18n.number(entry.content.declaredValue) }}</strong> · {{ (types[entry.content.type]) | translate }}</span>
+        <span dir="rtl" lang="ar">{{ entry.content.text }}</span>
+        <span class="meta"><span class="status" [attr.data-status]="entry.status">{{ statuses[entry.status] | translate }}</span> · {{ entry.createdAt | localizedDate }}</span>
+      </button>
+    } @empty { @if (!busy()) { <p class="empty">{{ "Aucune contribution pour le moment." | translate }}</p> } }
+    @if (nextPage() !== null) { <ion-button fill="outline" [disabled]="busy()" (click)="load(true)">{{ "Voir les précédentes" | translate }}</ion-button> }
+  }
+</section>

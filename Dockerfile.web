@@ -1,0 +1,17 @@
+# Version web de l'application, servie par le gateway sous /mobile/.
+# L'image ne contient que les fichiers statiques : release.sh les copie dans ../mobile sur le serveur.
+FROM node:24-bookworm-slim AS build
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+
+RUN npm ci --no-audit --no-fund
+
+COPY . .
+
+RUN npx ng build --base-href /mobile/ --output-path /out
+
+FROM busybox:1.37
+
+COPY --from=build /out/browser /mobile

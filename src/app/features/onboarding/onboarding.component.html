@@ -1,0 +1,98 @@
+<div class="ob-top">
+  <div class="ob-langs" role="group" [attr.aria-label]="&quot;Langue&quot; | translate">
+    @for (lang of languages; track lang.code) {
+      <button type="button" class="ob-lang" [class.on]="i18n.language() === lang.code" [attr.aria-pressed]="i18n.language() === lang.code"
+              [attr.lang]="lang.code" (click)="setLanguage(lang.code)">{{ lang.label }}</button>
+    }
+  </div>
+  @if (!isLast()) {
+    <button type="button" class="ob-skip" (click)="finish()">{{ "Passer" | translate }}</button>
+  }
+</div>
+
+<div class="ob-viewport" #track
+     (pointerdown)="onPointerDown($event)" (pointermove)="onPointerMove($event)"
+     (pointerup)="onPointerUp()" (pointercancel)="onPointerUp()">
+  <div class="ob-track" [class.dragging]="dragOffset() !== 0"
+       [style.--i]="index()" [style.--drag.px]="dragOffset()">
+    @for (slide of slides; track slide.kind; let i = $index) {
+      <section class="ob-slide" [class.current]="i === index()" [attr.aria-hidden]="i !== index()"
+               [attr.aria-label]="&quot;Étape {0} sur {1}&quot; | translate:[i + 1, slides.length]">
+        <div [class]="'ob-art ' + slide.kind" aria-hidden="true">
+          <span class="halo"></span>
+          @switch (slide.kind) {
+            @case ('welcome') {
+              <svg viewBox="0 0 160 160">
+                <g class="spin">
+                  <rect class="st" x="35" y="35" width="90" height="90" rx="8"/>
+                  <rect class="st" x="35" y="35" width="90" height="90" rx="8" transform="rotate(45 80 80)"/>
+                </g>
+                <circle class="ring" cx="80" cy="80" r="37"/>
+                <text class="glyph" x="80" y="80" text-anchor="middle" dominant-baseline="central">ع</text>
+                <circle class="spark s1" cx="22" cy="40" r="3"/><circle class="spark s2" cx="140" cy="118" r="2.5"/><circle class="spark s3" cx="136" cy="30" r="2"/>
+              </svg>
+            }
+            @case ('calc') {
+              <svg viewBox="0 0 160 160">
+                <rect class="card" x="22" y="34" width="116" height="92" rx="16"/>
+                <text class="ar" x="80" y="66" text-anchor="middle">بسم الله</text>
+                <path class="arrow" d="M80 80v14m-6-6 6 6 6-6"/>
+                <text class="num" x="80" y="116" text-anchor="middle">408</text>
+                <circle class="spark s1" cx="140" cy="36" r="3"/><circle class="spark s2" cx="18" cy="122" r="2.5"/>
+              </svg>
+            }
+            @case ('scan') {
+              <svg viewBox="0 0 160 160">
+                <rect class="card" x="40" y="36" width="80" height="92" rx="10"/>
+                <path class="lines" d="M54 60h52M54 74h40M54 88h52M54 102h30"/>
+                <path class="corner" d="M30 48V34a6 6 0 0 1 6-6h14M110 28h14a6 6 0 0 1 6 6v14M130 116v14a6 6 0 0 1-6 6h-14M50 136H36a6 6 0 0 1-6-6v-14"/>
+                <rect class="beam" x="34" y="40" width="92" height="3" rx="1.5"/>
+              </svg>
+            }
+            @case ('find') {
+              <svg viewBox="0 0 160 160">
+                <rect class="chip c1" x="18" y="40" width="54" height="22" rx="11"/>
+                <rect class="chip c2" x="92" y="30" width="48" height="22" rx="11"/>
+                <rect class="chip c3" x="98" y="112" width="44" height="22" rx="11"/>
+                <g class="lens">
+                  <circle class="card" cx="74" cy="80" r="30"/>
+                  <text class="num small" x="74" y="81" text-anchor="middle" dominant-baseline="central">92</text>
+                  <path class="handle" d="m96 102 20 20"/>
+                </g>
+              </svg>
+            }
+            @case ('save') {
+              <svg viewBox="0 0 160 160">
+                <rect class="card back" x="44" y="30" width="80" height="96" rx="12"/>
+                <rect class="card" x="32" y="42" width="80" height="96" rx="12"/>
+                <path class="lines" d="M46 66h40M46 80h52M46 94h30"/>
+                <path class="star" d="m118 96 6.2 12.6 13.8 2-10 9.8 2.4 13.8-12.4-6.5-12.4 6.5 2.4-13.8-10-9.8 13.8-2Z"/>
+              </svg>
+            }
+          }
+        </div>
+        @if (slide.kind === 'welcome') {
+          <p class="ob-brand" lang="ar" dir="rtl">عدد <span>الكاملة</span></p>
+        }
+        <h2>{{ slide.title | translate }}</h2>
+        <p class="ob-text">{{ slide.text | translate }}</p>
+        @if (slide.warning) {
+          <p class="ob-warning"><strong>{{ "AVERTISSEMENT" | translate }}</strong> {{ slide.warning | translate }}</p>
+        }
+      </section>
+    }
+  </div>
+</div>
+
+<div class="ob-bottom">
+  <div class="ob-dots">
+    @for (slide of slides; track slide.kind; let i = $index) {
+      <button type="button" class="ob-dot" [class.on]="i === index()" [attr.aria-current]="i === index() ? 'step' : null"
+              [attr.aria-label]="&quot;Aller à l’étape {0}&quot; | translate:[i + 1]" (click)="go(i)"></button>
+    }
+  </div>
+  <button type="button" class="ob-next" [class.last]="isLast()" (click)="next()">
+    <span>{{ (isLast() ? 'Commencer' : 'Suivant') | translate }}</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+  </button>
+</div>

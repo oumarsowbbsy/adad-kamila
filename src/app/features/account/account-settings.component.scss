@@ -1,0 +1,24 @@
+:host { display: block; }
+.account { display: grid; gap: 12px; padding: 14px; }
+.account h2 { margin: 0; font-size: 20px; font-weight: 800; }
+.account > p { margin: 0; color: var(--ak-text-2); font-size: 14px; }
+.account > ion-button { margin: 0; }
+form { display: grid; gap: 14px; padding: 16px; border-radius: var(--ak-r-lg); background: var(--ak-surface-2); border: 1px solid var(--ak-border); }
+label { display: grid; gap: 7px; }
+form ion-button { margin: 4px 0 0; }
+/* « Se déconnecter » est l'action courante : bien visible. La suppression reste un lien discret ; l'avertissement s'ouvre dans une fenêtre. */
+.logout { margin-inline-start: auto; flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px; border: 1px solid var(--ak-border); border-radius: 999px; background: var(--ak-surface-2); color: var(--ak-text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.logout:disabled { opacity: .5; cursor: default; }
+.logout:focus-visible { outline: 2px solid var(--ak-primary, currentColor); outline-offset: 2px; }
+[role=alert] { color: var(--ak-danger); }
+[role=status] { font-size: 14px; color: var(--ak-text-2); }
+.identity { display: flex; align-items: center; gap: 12px; }
+.identity > div { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.identity strong { font-size: 16px; color: var(--ak-text); }
+.identity small { font-size: 13px; color: var(--ak-text-2); overflow: hidden; text-overflow: ellipsis; }
+.avatar { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #1d2130; color: #e2c27e; font-size: 18px; font-weight: 900; }
+.group { display: grid; gap: 12px; }
+.group > h3 { margin: 10px 0 0; font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ak-text-2); }
+.group > ion-button { margin: 0; }
+.delete-link { justify-self: start; margin-top: 4px; padding: 6px 2px; border: 0; background: none; color: var(--ak-text-2); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+.delete-link:disabled { opacity: .5; cursor: default; }

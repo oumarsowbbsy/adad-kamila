@@ -1,0 +1,12 @@
+.reverse-search { max-width: 780px; margin: 0 auto; }
+.filters { display: grid; gap: 0.8rem; margin-bottom: 1.5rem; }
+.filters > label, .filters details label { display: grid; gap: 0.3rem; }
+input:not([type="checkbox"]), select { width: 100%; padding: 0.65rem; border: 1px solid var(--ion-color-medium); border-radius: 8px; background: var(--ion-background-color); color: var(--ion-text-color); }
+fieldset { border: 1px solid var(--ion-color-medium); border-radius: 10px; }
+.kind { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.35rem 0.6rem; }
+.result { padding: 1rem; border: 1px solid var(--ion-color-light-shade); border-radius: 14px; margin-bottom: 0.75rem; }
+.result header { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+.result small { color: var(--ion-color-medium); }
+.warning { border-inline-start: 4px solid var(--ion-color-warning); padding: 0.8rem; }
+.error { color: var(--ion-color-danger); }
+summary { cursor: pointer; }

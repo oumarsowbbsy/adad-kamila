@@ -1,0 +1,52 @@
+<section class="account" [attr.aria-label]="&quot;Compte et paramètres&quot; | translate">
+  <h2>{{ i18n.t("Mon compte") }}</h2>
+  @if (!auth.authenticated()) {
+    <p>{{ i18n.t("Connectez-vous pour retrouver vos favoris et vos paramètres sur vos appareils.") }}</p>
+    <ion-button [disabled]="!auth.available() || auth.busy()" (click)="auth.register()">{{ i18n.t("Créer un compte") }}</ion-button>
+    <ion-button fill="outline" [disabled]="!auth.available() || auth.busy()" (click)="auth.login()">{{ i18n.t("Se connecter") }}</ion-button>
+    <app-premium-offer-preview></app-premium-offer-preview>
+    <label>{{ i18n.t("Langue") }}
+      <select [ngModel]="i18n.language()" (ngModelChange)="i18n.language.set($event)"><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option></select>
+    </label>
+    <label>{{ i18n.t("Apparence") }}
+      <select [ngModel]="theme.preference()" (ngModelChange)="theme.preference.set($event)"><option value="light">{{ i18n.t("Clair") }}</option><option value="dark">{{ i18n.t("Sombre") }}</option><option value="system">{{ i18n.t("Automatique (système)") }}</option></select>
+    </label>
+  } @else if (account.deletion() !== 'NONE') {
+    <p role="status">{{ i18n.t("La suppression de votre compte est en cours. Vos données personnelles ont été effacées. La suppression de votre identité est reprise automatiquement si nécessaire.") }}</p>
+  } @else {
+    <div class="identity"><span class="avatar" aria-hidden="true">{{ initial() }}</span>
+      <div><strong>{{ auth.displayName() }}</strong><small>{{ auth.email() }}</small></div>
+      <button type="button" class="logout" [disabled]="busy() || auth.busy()" (click)="auth.logout()">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg>
+        <span>{{ i18n.t("Se déconnecter") }}</span>
+      </button></div>
+    @if (account.loading()) { <ion-spinner></ion-spinner> }
+    @if (account.error()) { <p role="alert">{{ account.error() | translateError }}</p><ion-button (click)="account.load()">{{ "Actualiser" | translate }}</ion-button> }
+    <app-subscription-card></app-subscription-card>
+    @if (account.preferences(); as preferences) {
+      <section class="group"><h3>{{ i18n.t("Préférences") }}</h3>
+      <form (ngSubmit)="save()">
+        <label>{{ i18n.t("Langue") }}
+          <select name="language" [(ngModel)]="language" (ngModelChange)="i18n.language.set($event)" [disabled]="busy()"><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option></select>
+        </label>
+        <label>{{ i18n.t("Apparence") }}
+          <select name="theme" [ngModel]="theme.preference()" (ngModelChange)="theme.preference.set($event)"><option value="light">{{ i18n.t("Clair") }}</option><option value="dark">{{ i18n.t("Sombre") }}</option><option value="system">{{ i18n.t("Automatique (système)") }}</option></select>
+        </label>
+        <label>{{ i18n.t("Système par défaut") }}
+          <select name="defaultSystem" [(ngModel)]="defaultSystem" [disabled]="busy()"><option value="maghrebin">{{ i18n.t("Maghrébin") }}</option><option value="oriental">{{ i18n.t("Oriental") }}</option></select>
+        </label>
+        <ion-button type="submit" [disabled]="busy()">{{ i18n.t("Enregistrer") }}</ion-button>
+      </form></section>
+      <app-notifications class="group" [showInbox]="false"></app-notifications>
+      <section class="group"><h3>{{ i18n.t("Mon compte") }}</h3>
+      <ion-button fill="outline" [disabled]="auth.busy() || busy()" (click)="auth.accountAction('UPDATE_PROFILE')">{{ i18n.t("Modifier mon profil") }}</ion-button>
+      <ion-button fill="outline" [disabled]="auth.busy() || busy()" (click)="auth.accountAction('UPDATE_PASSWORD')">{{ i18n.t("Changer mon mot de passe") }}</ion-button>
+      <ion-button fill="clear" size="small" [disabled]="auth.busy() || busy()" [href]="auth.accountUrl() ?? undefined" (click)="auth.native && auth.manageAccount()">{{ i18n.t("Nom, email, mot de passe et connexions") }}</ion-button>
+      <button type="button" class="delete-link" [disabled]="busy() || auth.busy()" (click)="askDeletion()">{{ i18n.t("Supprimer mon compte") }}</button>
+      </section>
+    }
+  }
+  @if (account.deletion() === 'NONE') { <app-announcement-settings></app-announcement-settings> }
+  @if (message()) { <p role="status">{{ message() | translateError }}</p> }
+  @if (auth.error()) { <p role="alert">{{ (auth.error()) | translateError }}</p> }
+</section>

@@ -1,0 +1,58 @@
+<section class="history" [attr.aria-label]="&quot;Historique personnel&quot; | translate">
+  <h1>{{ "Historique" | translate }}</h1>
+  @if (!auth.authenticated()) {
+    <p class="screen-intro">{{ "Connectez-vous pour retrouver vos recherches et vos calculs sur vos appareils." | translate }}</p>
+    <ion-button [disabled]="!auth.available() || auth.busy()" (click)="auth.register()">{{ "Créer un compte" | translate }}</ion-button>
+    <ion-button fill="outline" [disabled]="!auth.available() || auth.busy()" (click)="auth.login()">{{ "Se connecter" | translate }}</ion-button>
+    @if (auth.error()) { <p class="error" role="alert">{{ (auth.error()) | translateError }}</p> }
+  } @else {
+    <p class="screen-intro">{{ "Vos recherches et calculs les plus récents apparaissent en premier." | translate }}</p>
+    <div class="actions">
+      <ion-button fill="outline" size="small" [disabled]="loading() || deleting()" (click)="load()">{{ "Actualiser" | translate }}</ion-button>
+      @if (entries().length) {
+        <ion-button color="danger" fill="clear" size="small" [disabled]="loading() || deleting()" (click)="confirmClear.set(true)">{{ "Effacer l’historique" | translate }}</ion-button>
+      }
+    </div>
+    @if (confirmClear()) {
+      <div class="confirmation" role="group" [attr.aria-label]="&quot;Confirmer la suppression de l’historique&quot; | translate">
+        <p>{{ "Effacer définitivement tout votre historique ? Cette action ne supprime aucun Istikhradj publié." | translate }}</p>
+        <ion-button color="danger" [disabled]="deleting() || loading()" (click)="clear()">{{ "Tout effacer" | translate }}</ion-button>
+        <ion-button fill="clear" [disabled]="deleting()" (click)="confirmClear.set(false)">{{ "Annuler" | translate }}</ion-button>
+      </div>
+    }
+    @if (error()) { <p class="error" role="alert">{{ (error()) | translateError }}</p> }
+    @if (loading()) { <p role="status"><ion-spinner name="crescent"></ion-spinner> {{ "Chargement…" | translate }}</p> }
+    @for (entry of entries(); track entry.id) {
+      <article class="history-entry">
+        <header><strong class="kind-badge" [class.search]="entry.kind === 'REVERSE_SEARCH'">{{ (entry.kind === 'REVERSE_SEARCH' ? 'Recherche d’Istikhradj' : 'Calcul') | translate }}</strong>
+          <time [attr.datetime]="entry.createdAt">{{ entry.createdAt | localizedDate }}</time></header>
+        <p class="value">{{ i18n.number(entry.value) }}</p>
+        @if (entry.text) { <p class="arabic" dir="rtl" lang="ar">{{ entry.text }}</p> }
+        <p class="meta">{{ "Système : {0}" | translate:[((entry.system === 'maghrebin' ? 'Maghrébin' : 'Oriental') | translate)] }}</p>
+        @if (entry.kind === 'REVERSE_SEARCH') {
+          <p>{{ "Catégories :" | translate }} @for (category of entry.categories; track category) {
+            {{ (categoryLabels[category]) | translate }}@if (!$last) {, }
+          }</p>
+          <p>{{ "{0} résultat(s) lors de cette recherche." | translate:[(entry.resultCount)] }}</p>
+          <p class="note">{{ "La relance recalcule l’Istikhradj à partir de la base actuelle." | translate }}</p>
+        } @else {
+          <details><summary>{{ "Détails du calcul enregistré" | translate }}</summary>
+            <p>{{ "Texte normalisé :" | translate }} <bdi dir="rtl" lang="ar">{{ entry.normalized }}</bdi></p>
+            <p>{{ "Alphabet {0} · mode {1} · normalisation {2}" | translate:[(entry.systemVersion), ((entry.mode) | translate), (entry.normalizationVersion)] }}</p>
+            <p class="note">{{ "La relance utilise les règles actuellement publiées." | translate }}</p>
+          </details>
+        }
+        <div class="actions">
+          <app-favorite-button [request]="{kind: entry.kind === 'REVERSE_SEARCH' ? 'SEARCH' : 'CALCULATION', value: entry.value, text: entry.text ?? undefined, system: entry.system, categories: entry.categories, filters: entry.filters}"></app-favorite-button>
+          <ion-button size="small" [disabled]="loading() || deleting()" (click)="resume.emit(entry)">{{ "Relancer" | translate }}</ion-button>
+          <ion-button color="danger" fill="clear" size="small" [disabled]="loading() || deleting()" (click)="remove(entry)">{{ "Supprimer" | translate }}</ion-button>
+        </div>
+      </article>
+    } @empty {
+      @if (!loading() && !error()) { <p class="empty">{{ "Aucune recherche ni aucun calcul enregistré pour le moment." | translate }}</p> }
+    }
+    @if (nextCursor()) {
+      <ion-button expand="block" fill="outline" [disabled]="loading() || deleting()" (click)="load(true)">{{ "Voir les entrées précédentes" | translate }}</ion-button>
+    }
+  }
+</section>

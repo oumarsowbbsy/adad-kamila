@@ -1,0 +1,165 @@
+:host { display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; color: var(--ak-text); }
+
+.app-content { --background: var(--ak-bg); --color: var(--ak-text); flex: 1 1 0; min-height: 0; }
+.page-container { box-sizing: border-box; width: 100%; max-width: 560px; margin: 0 auto; padding: 14px 18px 32px; animation: ak-rise .35s var(--ak-ease) both; }
+
+.settings-panel {
+  padding: 6px; background: var(--ak-surface); border: 1px solid var(--ak-border); border-radius: var(--ak-r-xl);
+  box-shadow: var(--ak-shadow-sm);
+}
+.settings-title { justify-content: flex-start; align-items: center; }
+.settings-title h1 { flex: 1; }
+.back-button {
+  display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; margin-inline-start: -4px;
+  border: 1px solid var(--ak-border); border-radius: 12px; background: var(--ak-surface); color: var(--ak-text);
+  box-shadow: var(--ak-shadow-sm); cursor: pointer; transition: transform .15s;
+  svg { width: 20px; height: 20px; }
+  &:active { transform: scale(.92); }
+}
+:host-context([dir='rtl']) .back-button svg { transform: rotate(180deg); }
+
+/* ---------- Titre ---------- */
+.page-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 6px 0 18px; padding-bottom: 14px; border-bottom: 1px solid var(--ak-border); }
+.page-title h1 { margin: 0; font-size: 28px; }
+.page-title span { color: var(--ak-gold-strong); font-size: 19px; white-space: nowrap; }
+.page-title { position: relative; border-bottom-color: transparent; }
+.page-title::after { /* filet qui se dessine sous le titre */
+  content: ""; position: absolute; inset-inline: 0; bottom: -1px; height: 1px; transform-origin: left;
+  background: linear-gradient(90deg, var(--ak-gold), var(--ak-border) 45%); animation: ak-grow-line .9s .2s var(--ak-ease) both;
+}
+:host-context([dir='rtl']) .page-title::after { transform-origin: right; background: linear-gradient(270deg, var(--ak-gold), var(--ak-border) 45%); }
+/* Écran Calcul : titre réduit pour laisser la place au texte et au résultat (retour du 25/11/2026). */
+/* Écran Calcul (maquette A) : titre sans filet, collé à la ligne « Alphabet ». */
+.page-title.compact { margin: 0 0 12px; padding-bottom: 0; }
+.page-title.compact::after { display: none; }
+@keyframes ak-grow-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ---------- Saisie ---------- */
+.text-card {
+  border: 1px solid var(--ak-border); border-radius: 18px; background: var(--ak-surface);
+  overflow: hidden; box-shadow: var(--ak-shadow-sm); transition: border-color .2s, box-shadow .2s;
+  &:focus-within { border-color: color-mix(in srgb, var(--ak-gold) 60%, var(--ak-border)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ak-gold) 16%, transparent), var(--ak-shadow-md); }
+}
+.arabic-textarea {
+  display: block; min-height: 58px;
+  --background: transparent; --color: var(--ak-text); --placeholder-color: var(--ak-muted); --placeholder-opacity: .55;
+  --padding-start: 16px; --padding-end: 16px; --padding-top: 12px; --padding-bottom: 12px;
+  font-family: var(--ak-font-ar); font-size: 20px; line-height: 1.7; text-align: right;
+}
+.text-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 6px 4px 14px; background: var(--ak-surface-2); border-top: 1px solid var(--ak-border); }
+.arabic-only { display: inline-flex; align-items: center; gap: 7px; min-width: 0; color: var(--ak-muted); font-size: 12px; font-weight: 600; line-height: 1.25; }
+.arabic-only::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ak-gold); }
+/* Les 5 icônes restent sur une seule ligne (retour du 25/11/2026) : c'est le libellé qui passe à la ligne si besoin. */
+.action-buttons { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: 0; }
+/* Le message de dictée passe sous les icônes sans élargir la barre. */
+.action-buttons app-dictation-button ::ng-deep .dictation-status { contain: inline-size; }
+.action-buttons .icon-button, .action-buttons app-dictation-button ::ng-deep .mic { width: 36px; height: 36px; border-radius: 10px; }
+.action-buttons .icon-button svg, .action-buttons app-dictation-button ::ng-deep .mic svg { width: 19px; height: 19px; }
+.clipboard-message { color: var(--ak-muted); font-size: 13px; margin: 8px 4px 0; }
+.icon-button {
+  display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px;
+  background: transparent; color: var(--ak-muted); cursor: pointer; transition: background .2s, color .2s, transform .15s;
+  svg { width: 21px; height: 21px; }
+  &:active:not(:disabled) { transform: scale(.92); }
+  &:disabled { opacity: .3; cursor: default; }
+}
+.keyboard-button { background: var(--ak-surface); color: var(--ak-text); box-shadow: inset 0 0 0 1px var(--ak-border); }
+.keyboard-button.active { background: var(--ak-primary); color: var(--ak-on-primary); box-shadow: none; }
+.input-warning { color: var(--ak-danger); background: var(--ak-danger-soft); font-size: 13px; padding: 10px 14px; border-radius: var(--ak-r); margin: 10px 0; }
+.keyboard-container { margin-top: 12px; animation: ak-pop .25s var(--ak-ease) both; }
+
+/* ---------- Alphabet : ligne sous le titre (maquette A) ---------- */
+.alphabet-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.alphabet-row h2 { margin: 0; color: var(--ak-muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; }
+.system-switch { flex: 0 1 236px; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 3px; border-radius: 12px; background: var(--ak-surface-3); }
+.system-option {
+  appearance: none; min-height: 36px; padding: 0 10px; border: 0; border-radius: 9px; background: transparent;
+  color: var(--ak-text-2); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: background .2s, color .2s, box-shadow .2s;
+  &.selected { background: var(--ak-surface); color: var(--ak-text); box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
+}
+
+/* ---------- Bouton Calculer ---------- */
+.calculate-button {
+  --background: var(--ak-hero); --background-activated: #0c0d12; --color: #fff;
+  --border-radius: 16px; --box-shadow: var(--ak-shadow-lg), inset 0 0 0 1px var(--ak-hero-edge);
+  height: 56px; margin: 14px 0; font-size: 16px; font-weight: 700; letter-spacing: .01em;
+  overflow: hidden; border-radius: 16px;
+  /* Toujours visible (retour du 25/11/2026) : tant que sa place est sous l'écran (texte long, clavier arabe
+     ouvert), le bouton reste collé en bas de l'écran ; ensuite il reprend sa place normale. */
+  position: sticky; bottom: 12px; z-index: 5;
+  ion-spinner { margin-inline-end: 10px; width: 20px; height: 20px; }
+  /* reflet doré qui balaie le bouton */
+  &::after {
+    content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 30%; pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(226, 194, 126, .35), transparent);
+    animation: ak-shimmer 3.2s 1.2s ease-in-out infinite;
+  }
+  &[disabled]::after { animation: none; opacity: 0; }
+}
+.error-message { color: var(--ak-danger); background: var(--ak-danger-soft); border-radius: var(--ak-r); padding: 12px 14px; font-size: 14px; }
+
+/* ---------- Résultat : carte sobre, chiffre à l'encre, un seul filet doré ---------- */
+.result-card {
+  overflow: hidden; border-radius: var(--ak-r-xl); background: var(--ak-surface);
+  border: 1px solid var(--ak-border); box-shadow: var(--ak-shadow-sm); animation: ak-rise .35s var(--ak-ease) both;
+}
+.result-hero { padding: 16px 18px 20px; text-align: center; border-bottom: 1px solid var(--ak-border); }
+.result-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.result-label { color: var(--ak-muted); font-size: 11px; font-weight: 700; letter-spacing: .14em; }
+.result-system {
+  padding: 3px 10px; border-radius: 999px; border: 1px solid var(--ak-border);
+  color: var(--ak-text-2); font-size: 12px; font-weight: 600;
+}
+.result-text {
+  margin: 14px 0 0; color: var(--ak-text-2); font-family: var(--ak-font-ar); font-size: 20px; line-height: 1.7;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+}
+.result-value { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
+.result-value .rule { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ak-gold) 60%, transparent)); }
+.result-value .rule:last-child { transform: scaleX(-1); }
+.result-number {
+  color: var(--ak-text); font-family: var(--ak-font-display); font-size: clamp(44px, 13vw, 60px); line-height: 1.1; font-weight: 400;
+  letter-spacing: -.01em; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; animation: ak-fade .5s .1s ease both;
+}
+.result-body { padding: 14px 16px 6px; }
+.search-calculation-button { margin: 0; height: 50px; }
+.result-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; margin-top: 10px; }
+.details-toggle {
+  display: flex; gap: 8px; align-items: center; justify-content: center; width: 100%;
+  margin-top: 6px; padding: 12px; border: 0; border-top: 1px solid var(--ak-border);
+  background: transparent; color: var(--ak-text-2); font: inherit; font-size: 13px; font-weight: 650; cursor: pointer;
+  svg { width: 17px; height: 17px; transition: transform .25s var(--ak-ease); }
+  svg.open { transform: rotate(180deg); }
+}
+.result-details { margin: 0 0 8px; padding: 4px 14px; border-radius: var(--ak-r); background: var(--ak-surface-2); text-align: start; animation: ak-rise .25s var(--ak-ease) both; }
+.detail-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--ak-border);
+  &:last-child { border-bottom: 0; }
+  span { color: var(--ak-muted); font-size: 12px; white-space: nowrap; }
+  strong { font-size: 13px; text-align: end; overflow-wrap: anywhere; }
+  strong[lang='ar'] { font-size: 19px; font-weight: 600; }
+}
+
+@media (max-width: 370px) {
+  .page-container { padding: 12px 12px 28px; }
+  .detail-row { align-items: flex-start; flex-direction: column; gap: 4px; strong { text-align: start; } }
+}
+@media (max-height: 650px) {
+  .arabic-textarea { min-height: 58px; }
+}
+
+/* ---------- Décorations ---------- */
+.app-toolbar ion-title { display: flex; justify-content: center; }
+
+/* Motif d'étoiles très discret en fond, qui s'estompe vers le bas */
+.app-content::part(background) {
+  background-color: var(--ak-bg);
+  background-image:
+    linear-gradient(to bottom, rgba(var(--ak-bg-rgb), 0) 0, rgba(var(--ak-bg-rgb), .65) 240px, var(--ak-bg) 480px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M28 18 31 25 38 28 31 31 28 38 25 31 18 28 25 25Z' fill='none' stroke='%23b28a3c' stroke-width='.7' opacity='.22'/%3E%3C/svg%3E");
+  background-size: 100% 100%, 56px 56px;
+  background-repeat: no-repeat, repeat;
+}
+
+/* Carte de saisie sans coin orné (maquette A). */
+.text-card { position: relative; }

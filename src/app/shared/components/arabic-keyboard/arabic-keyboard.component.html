@@ -1,0 +1,47 @@
+<section class="arabic-keyboard" [attr.lang]="i18n.language()" [attr.aria-label]="&quot;Clavier arabe intégré&quot; | translate" (pointerdown)="$event.preventDefault()">
+  <div class="keyboard-heading">
+    <span>{{ 'Clavier arabe intégré' | translate }}</span>
+    <button type="button" class="keyboard-caption" (click)="dismissed.emit()" [attr.aria-label]="&quot;Masquer le clavier&quot; | translate">{{ "Masquer ⌄" | translate }}</button>
+  </div>
+
+  @for (row of rows; track $index) {
+    <div class="keyboard-row" dir="rtl">
+      @for (letter of row; track $index) {
+        <button
+          type="button"
+          class="keyboard-key"
+          [attr.aria-label]="'Insérer {0}' | translate:[letter]"
+          (click)="characterSelected.emit(letter)">
+          {{ letter }}
+        </button>
+      }
+    </div>
+  }
+
+  @if (variantsVisible()) {
+    @for (row of variants; track $index) {
+      <div class="keyboard-row" dir="rtl">
+        @for (letter of row; track $index) {
+          <button type="button" class="keyboard-key" [attr.aria-label]="'Insérer {0}' | translate:[letter]" (click)="characterSelected.emit(letter)">{{ letter }}</button>
+        }
+      </div>
+    }
+  }
+
+  <div class="keyboard-controls">
+    <button type="button" class="keyboard-delete" [attr.aria-expanded]="variantsVisible()" (click)="variantsVisible.set(!variantsVisible())" [attr.aria-label]="&quot;Afficher les variantes et les signes vocaliques&quot; | translate">أَ</button>
+    <button type="button" class="keyboard-delete"
+            [attr.aria-label]="&quot;Effacer le dernier caractère&quot; | translate"
+            (click)="backspacePressed.emit()">
+      <span aria-hidden="true">⌫</span>
+      <small>{{ "Effacer" | translate }}</small>
+    </button>
+
+    <button type="button" class="keyboard-space"
+            [attr.aria-label]="&quot;Insérer un espace&quot; | translate"
+            (click)="spacePressed.emit()">
+      <span>مسافة</span>
+      <small>{{ "Espace" | translate }}</small>
+    </button>
+  </div>
+</section>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Builds de debug uniquement : confiance dans l'autorité de test « Adad Kamila Test CA »
+     (serveur de test https://157.173.192.71:8500) et dans les certificats installés par l'utilisateur.
+     Sans effet sur un build release, qui ne fait confiance qu'aux autorités publiques. -->
+<network-security-config>
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="@raw/adad_test_ca" />
+            <certificates src="user" />
+            <certificates src="system" />
+        </trust-anchors>
+    </debug-overrides>
+</network-security-config>

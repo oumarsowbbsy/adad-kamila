@@ -1,0 +1,43 @@
+<section>
+  <h1>{{ i18n.t("Mes favoris") }}</h1>
+  @if (!auth.authenticated()) {
+    <p class="screen-intro">{{ i18n.t("Connectez-vous pour enregistrer et retrouver vos favoris.") }}</p>
+    <ion-button [disabled]="!auth.available() || auth.busy()" (click)="auth.login()">{{ i18n.t("Se connecter") }}</ion-button>
+  } @else {
+    <details class="card add-favorite"><summary>{{ i18n.t("Ajouter un nombre ou un texte") }}</summary>
+      <form (ngSubmit)="add()">
+        <label>{{ i18n.t("Type") }}<select name="kind" [(ngModel)]="kind"><option value="NUMBER">{{ i18n.t("Nombre") }}</option><option value="TEXT">{{ i18n.t("Texte") }}</option></select></label>
+        <label>{{ i18n.t("Titre (facultatif)") }}<input appLocalizedValidation name="title" [(ngModel)]="title" maxlength="140"></label>
+        @if (kind === 'NUMBER') { <label>{{ i18n.t("Nombre") }}<input appLocalizedValidation name="value" type="number" min="1" max="9007199254740991" step="1" required [(ngModel)]="value"></label> }
+        @else { <label>{{ i18n.t("Texte arabe") }}<textarea appLocalizedValidation name="text" lang="ar" dir="rtl" maxlength="4000" required [(ngModel)]="text"></textarea></label> }
+        <label>{{ i18n.t("Système") }}<select name="system" [(ngModel)]="system"><option value="maghrebin">{{ i18n.t("Maghrébin") }}</option><option value="oriental">{{ i18n.t("Oriental") }}</option></select></label>
+        <ion-button type="submit" [disabled]="busy()">{{ i18n.t("Enregistrer") }}</ion-button>
+      </form>
+    </details>
+    <div class="actions"><ion-button fill="outline" size="small" [disabled]="busy()" (click)="load()">{{ i18n.t("Actualiser") }}</ion-button></div>
+    @if (busy()) { <ion-spinner></ion-spinner> }
+    @if (error()) { <p role="alert">{{ (error()) | translateError }}</p> }
+    @for (entry of entries(); track entry.id) {
+      <article>
+        <header><strong>{{ entry.title }}</strong><time>{{ entry.createdAt | localizedDate }}</time></header>
+        <p class="meta">{{ label(entry) }} · {{ entry.data.system === 'maghrebin' ? i18n.t("Maghrébin") : i18n.t("Oriental") }}</p>
+        <p class="value">{{ i18n.number(entry.data.value) }}</p>
+        @if (entry.data.text) { <p class="arabic" dir="rtl" lang="ar">{{ entry.data.text }}</p> }
+        @if (entry.data.calculation; as calculation) {
+          <details><summary>{{ i18n.t("Calcul enregistré") }}</summary>
+            <p dir="rtl" lang="ar">{{ calculation.normalized }}</p><p>{{ calculation.system_version }}</p>
+          </details>
+        }
+        @if (entry.data.result; as result) {
+          <p dir="rtl" lang="ar">{{ result.payload.original }}</p><p>{{ i18n.calculation(result.payload.calculation) }}</p>
+          @for (part of result.payload.components ?? []; track $index) { <p><bdi>{{ part.text }}</bdi> : {{ i18n.number(part.unitValue) }} × {{ i18n.number(part.multiplier) }}</p> }
+        }
+        @if (entry.kind === 'SEARCH') { <p>{{ i18n.labels(entry.data.categories) }}</p> }
+        @if (!entry.available) { <p class="hint">{{ i18n.t("Cet Istikhradj n’est plus disponible.") }}</p> }
+        @if (entry.kind !== 'RESULT') { <ion-button size="small" [disabled]="busy()" (click)="resume.emit(entry)">{{ i18n.t("Relancer") }}</ion-button> }
+        <ion-button color="danger" fill="clear" size="small" [disabled]="busy()" (click)="remove(entry)">{{ i18n.t("Supprimer") }}</ion-button>
+      </article>
+    } @empty { @if (!busy() && !error()) { <p class="empty">{{ i18n.t("Aucun favori pour le moment.") }}</p> } }
+    @if (nextPage() !== null) { <ion-button expand="block" fill="outline" [disabled]="busy()" (click)="load(true)">{{ i18n.t("Voir la suite") }}</ion-button> }
+  }
+</section>

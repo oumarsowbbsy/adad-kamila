@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Adad Kamila</string>
+    <string name="title_activity_main">Adad Kamila</string>
+    <string name="package_name">com.adad.kamil.mobile</string>
+    <string name="custom_url_scheme">com.adad.kamil.mobile</string>
+</resources>

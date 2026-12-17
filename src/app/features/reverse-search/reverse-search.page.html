@@ -1,0 +1,12 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home" [text]="i18n.t('Retour')"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ "Trouver l’Istikhradj" | translate }}</ion-title>
+    <app-notification-bell slot="end"></app-notification-bell>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="ion-padding">
+  <app-reverse-search></app-reverse-search>
+</ion-content>

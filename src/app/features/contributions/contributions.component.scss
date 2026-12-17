@@ -1,0 +1,16 @@
+:host { display: block; color: var(--ak-text); }
+p { overflow-wrap: anywhere; white-space: pre-wrap; }
+h2 { margin: 0 0 6px; }
+label { display: block; margin: 16px 0 7px; }
+.check { display: flex; gap: 10px; align-items: center; font-weight: 500; }
+.arabic, textarea[lang=ar] { font-size: 23px; line-height: 1.8; }
+.arabic { margin: 12px 0; padding: 14px 16px; border-radius: var(--ak-r); background: var(--ak-surface-2); text-align: right; }
+.proposal > span:first-child strong { font-size: 20px; font-weight: 800; }
+.proposal span[lang=ar] { font-size: 21px; text-align: right; overflow-wrap: anywhere; }
+ol { margin: 12px 0 0; padding: 0; list-style: none; border-inline-start: 2px solid var(--ak-border); }
+li { position: relative; margin: 0 0 14px; padding-inline-start: 18px; font-size: 14px; }
+li::before { content: ""; position: absolute; inset-inline-start: -6px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--ak-gold); box-shadow: 0 0 0 3px var(--ak-surface); }
+li p { margin: 4px 0; color: var(--ak-text-2); }
+
+.dictation-field { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; }
+.dictation-field > textarea { flex: 1; min-width: 0; }

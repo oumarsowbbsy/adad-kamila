@@ -1,0 +1,17 @@
+:host { display: block; }
+form, label { display: grid; gap: 8px; }
+form { gap: 14px; margin-top: 12px; }
+.add-favorite { padding-block: 6px; }
+.add-favorite[open] { padding-bottom: 18px; }
+article {
+  margin: 12px 0; padding: 16px; overflow-wrap: anywhere;
+  background: var(--ak-surface); border: 1px solid var(--ak-border); border-radius: var(--ak-r-lg); box-shadow: var(--ak-shadow-sm);
+  animation: ak-rise .3s var(--ak-ease) both;
+}
+article p { margin: 6px 0; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
+time { font-size: 12px; }
+.value { margin: 8px 0; color: var(--ak-text); font-size: 30px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.arabic { font-size: 20px; text-align: right; }
+article details { margin: 8px 0; padding: 0 12px; border-radius: var(--ak-r); background: var(--ak-surface-2); }
+[role=alert] { color: var(--ak-danger); }

@@ -1,0 +1,186 @@
+<main class="reverse-search">
+  <div class="search-view" [hidden]="resultsOpen()">
+  <blockquote class="zarruq-quote">
+    <p>{{ "« Le secret de chaque Nom divin ou de chaque invocation réside dans son nombre. »" | translate }}</p>
+    <cite>{{ "Imam Ahmad Zarouq" | translate }}</cite>
+  </blockquote>
+  <div class="mode-grid" role="group" [attr.aria-label]="'Type de recherche' | translate" [class.multi]="mode() === 'multi'">
+    <button type="button" class="mode-option" [class.selected]="mode() === 'single'" [attr.aria-pressed]="mode() === 'single'" (click)="mode.set('single')">{{ "Un nombre" | translate }}</button>
+    <button type="button" class="mode-option" [class.selected]="mode() === 'multi'" [attr.aria-pressed]="mode() === 'multi'" (click)="mode.set('multi')">{{ "Multi-nombres" | translate }}</button>
+  </div>
+  <div [hidden]="mode() !== 'single'">
+  <section class="filters card">
+    <h2>{{ "Trouver l’Istikhradj" | translate }}</h2>
+    <label for="reverse-value">{{ "Nombre" | translate }}</label>
+    <div class="dictation-field">
+      <input appLocalizedValidation id="reverse-value" type="text" inputmode="numeric" enterkeyhint="search" autocomplete="off" [placeholder]="&quot;Ex. 644&quot; | translate" [(ngModel)]="numberText" (keyup.enter)="search()" />
+      <app-dictation-button [language]="dictationLocale()" label="Dicter le nombre" (dictated)="searchDictated($event)"></app-dictation-button>
+    </div>
+    <label for="reverse-system">{{ "Système" | translate }}</label>
+    <select id="reverse-system" [(ngModel)]="system" (ngModelChange)="systemChosen = true">
+      <option value="maghrebin">{{ "Maghrébin" | translate }}</option>
+      <option value="oriental">{{ "Oriental" | translate }}</option>
+    </select>
+    @if (unlimited()) {
+      @if (access() === 'PREMIUM' || access() === 'ADMIN') { <p class="quota unlimited" role="status">{{ "Recherche inverse illimitée avec Premium." | translate }}</p> }
+    } @else if (auth.authenticated()) {
+      @if (quotaReached()) {
+        <p class="quota exhausted" role="status">{{ "Vos {0} essais gratuits sont utilisés. La recherche inverse est réservée aux abonnés Premium." | translate:[(i18n.number(limit() ?? 0))] }}</p>
+        <app-subscription-card></app-subscription-card>
+      } @else if (remaining() !== null) {
+        <p class="quota" role="status">{{ "{0} essai(s) gratuit(s) restant(s). Abonnez-vous à Premium pour un accès illimité." | translate:[(remaining())] }}</p>
+      }
+    } @else if (quotaReached()) {
+      <p class="quota exhausted" role="status">{{ "Vos {0} recherches gratuites ont été utilisées. Connectez-vous pour vous abonner à Premium." | translate:[(i18n.number(limit() ?? 0))] }}</p>
+      <app-premium-offer-preview></app-premium-offer-preview>
+      <ion-button expand="block" (click)="paywallOpen.set(true)">{{ "S’abonner" | translate }}</ion-button>
+      <ion-button fill="outline" expand="block" [disabled]="!auth.available() || auth.busy()" (click)="auth.register()">{{ "Créer un compte" | translate }}</ion-button>
+      <ion-button fill="outline" expand="block" [disabled]="!auth.available() || auth.busy()" (click)="auth.login()">{{ "Se connecter" | translate }}</ion-button>
+      @if (!auth.available()) {
+        <p>{{ "La connexion est actuellement indisponible. Veuillez réessayer plus tard." | translate }}</p>
+      }
+    } @else if (remaining() !== null) {
+      <p class="quota" role="status">{{ "{0} recherche(s) gratuite(s) restante(s). La recherche complète est réservée aux abonnés Premium." | translate:[(remaining())] }}</p>
+      <app-premium-offer-preview></app-premium-offer-preview>
+    }
+    @if (auth.error()) { <p class="error" role="alert">{{ (auth.error()) | translateError }}</p> }
+    <ion-button class="search-submit" expand="block" [disabled]="loading() || quotaLoading() || quotaReached()" (click)="search()">
+      @if (loading()) { <ion-spinner name="crescent"></ion-spinner> {{ "Recherche…" | translate }} } @else { {{ "Rechercher" | translate }} }
+    </ion-button>
+  </section>
+  @if (errorMessage()) { <p class="error" role="alert">{{ (errorMessage()) | translateError }}</p> }
+  </div>
+  @if (paywallOpen()) {
+    <app-premium-paywall [limit]="limit()" (subscribe)="subscribeFromPaywall()" (closed)="paywallOpen.set(false)"></app-premium-paywall>
+  }
+  <app-multi-number-search [hidden]="mode() !== 'multi'" [access]="access()" [defaultSystem]="system" (open)="openNumber($event)"></app-multi-number-search>
+  </div>
+  @if (resultsOpen() && searched(); as search) {
+  <div class="results-view">
+    <!-- Page des résultats (retour client du 22/11/2026) : la saisie reste sur la page précédente. -->
+    <div class="results-bar">
+      <button type="button" class="results-back" (click)="closeResults()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+        {{ "Nouvelle recherche" | translate }}
+      </button>
+      <app-favorite-button [request]="{kind: 'SEARCH', value: search.value, system: search.system, categories: search.categories, filters: search.filters}"></app-favorite-button>
+    </div>
+    <section #resultsPanel class="search-results" aria-live="polite" tabindex="-1" aria-labelledby="reverse-results-title">
+      <h2 id="reverse-results-title">{{ "Istikhradj de {0}" | translate:[(search.value)] }}</h2>
+      @for (run of [search]; track run) {
+        <div class="results-total" [class.empty]="!items().length" role="status"
+             [attr.aria-label]="'{0} résultat(s) — système {1}' | translate:[(items().length), ((search.system) | translate)]">
+          <span class="total-number" aria-hidden="true"><app-count-up [value]="items().length"></app-count-up></span>
+          <span class="total-label" aria-hidden="true">
+            <strong>{{ (items().length > 1 ? "résultats trouvés" : "résultat trouvé") | translate }}</strong>
+            <small>{{ "Système : {0}" | translate:[((search.system) | translate)] }}</small>
+          </span>
+        </div>
+      }
+      @if (items().length) {
+        <div class="class-filters" role="group" [attr.aria-label]="'Filtrer par type d’Istikhradj' | translate">
+          @for (filter of filters(); track filter) {
+            <button type="button" class="class-chip" [class.active]="classificationFilter() === filter"
+                    [attr.aria-pressed]="classificationFilter() === filter" (click)="setClassificationFilter(filter)"
+                    [style.--chip-delay]="($index * 60) + 'ms'">
+              <span class="count"><app-count-up [value]="filterCount(filter)"></app-count-up></span>
+              <span class="name">{{ filterName(filter) }}</span>
+            </button>
+          }
+        </div>
+      }
+      @if (visibleResults().length) {
+        <div class="carousel">
+          <div #track class="carousel-track" tabindex="0" role="list"
+               [attr.aria-label]="'Liste des Istikhradj' | translate"
+               (scroll)="onTrackScroll()">
+          @for (item of visibleResults(); track item.key) {
+          <article role="listitem" class="result" [attr.data-class]="item.classification"
+                   [class.is-active]="$index === activeIndex()"
+                   [attr.aria-label]="'Résultat {0} sur {1}' | translate:[($index + 1), (visibleResults().length)]">
+            <span class="result-index" aria-hidden="true">{{ i18n.digits(($index + 1).toString().padStart(2, '0')) }}</span>
+            @if (item.published; as result) {
+            <header><strong class="type">{{ classificationLabel(item.classification) }}</strong></header>
+            @if (result.payload.sensitive) { <p>{{ "Contenu sensible : texte masqué volontairement." | translate }}</p> }
+            <h3 dir="rtl" lang="ar">{{ result.payload.original }}</h3>
+            @for (reference of quranReferences(result); track reference) { <p class="quran-ref">{{ reference }}</p> }
+            <p class="value-line"><strong>{{ "Valeur :" | translate }}</strong> <span class="value">{{ i18n.number(result.value) }}</span></p>
+            @if (result.payload.calculation) {
+              <p><strong>{{ "Calcul :" | translate }}</strong> <bdi>{{ i18n.calculation(result.payload.calculation) }}</bdi></p>
+            }
+            @if (result.payload.components?.length) {
+            <details>
+              <summary>{{ "Détails du calcul" | translate }}</summary>
+              @for (part of result.payload.components; track $index) {
+                <p><bdi dir="rtl" lang="ar">{{ part.text }}</bdi> : {{ i18n.number(part.unitValue) }} × {{ i18n.number(part.multiplier) }} = {{ i18n.number(part.unitValue * part.multiplier) }}</p>
+              }
+            </details>
+            }
+            <div class="result-actions">
+            <ion-button fill="clear" size="small" (click)="copyResult(result)">{{ "Copier la fiche" | translate }}</ion-button>
+            <ion-button fill="clear" size="small" (click)="shareResult(result)">{{ "Partager la fiche" | translate }}</ion-button>
+            <ion-button fill="clear" size="small" (click)="reportResult(result)">{{ "Signaler une erreur" | translate }}</ion-button>
+            <app-favorite-button [request]="{kind: 'RESULT', resultId: result.id, value: result.value, system: search.system}"></app-favorite-button>
+            </div>
+            } @else if (item.generated; as result) {
+            <header><strong class="type">{{ classificationLabel(item.classification) }}</strong></header>
+            @if (isSensitive(result)) { <p>{{ "Contenu sensible : texte masqué volontairement." | translate }}</p> }
+            <h3 dir="rtl" lang="ar">{{ i18n.digits(result.expression) }}</h3>
+            <p class="value-line"><strong>{{ "Valeur :" | translate }}</strong> <span class="value">{{ i18n.number(result.value) }}</span></p>
+            <p><strong>{{ "Calcul :" | translate }}</strong> <bdi>{{ i18n.calculation(result.calculation) }}</bdi></p>
+            @if (result.components.length) {
+            <details>
+              <summary>{{ "Détails du calcul" | translate }}</summary>
+              @for (part of result.components; track $index) {
+                <p><bdi dir="rtl" lang="ar">{{ part.text }}</bdi> <small>({{ categoryLabel(part.category) }})</small> : {{ i18n.number(part.unitValue) }} × {{ i18n.number(part.multiplier) }} = {{ i18n.number(part.unitValue * part.multiplier) }}</p>
+              }
+              <p><strong>{{ "Total" | translate }}</strong> = {{ i18n.number(result.value) }}</p>
+            </details>
+            }
+            @if (result.known?.sourceReference) {
+              <p class="hint">{{ "Source" | translate }} : {{ result.known!.sourceReference }}</p>
+            }
+            <div class="result-actions">
+            <ion-button fill="clear" size="small" (click)="copyGenerated(result)">{{ "Copier la fiche" | translate }}</ion-button>
+            <ion-button fill="clear" size="small" (click)="shareGenerated(result)">{{ "Partager la fiche" | translate }}</ion-button>
+            @if (result.known && !isSensitive(result)) {
+              <ion-button fill="clear" size="small" (click)="reportGenerated(result)">{{ "Signaler une erreur" | translate }}</ion-button>
+            }
+            </div>
+            }
+          </article>
+          }
+          </div>
+          @if (visibleResults().length > 1) {
+            <nav class="carousel-controls" [attr.aria-label]="'Faites glisser pour parcourir' | translate">
+              <button type="button" class="carousel-arrow prev" [disabled]="activeIndex() === 0"
+                      [attr.aria-label]="'Résultat précédent' | translate" (click)="goTo(activeIndex() - 1)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+              </button>
+              <div class="carousel-status">
+                <span class="carousel-counter" aria-live="polite"><strong>{{ i18n.number(activeIndex() + 1) }}</strong><span>/ {{ i18n.number(visibleResults().length) }}</span></span>
+                @if (visibleResults().length <= 12) {
+                  <div class="carousel-dots">
+                    @for (item of visibleResults(); track item.key) {
+                      <button type="button" class="dot" [class.active]="$index === activeIndex()"
+                              [attr.aria-label]="'Aller au résultat {0}' | translate:[($index + 1)]"
+                              [attr.aria-current]="$index === activeIndex() ? 'true' : null" (click)="goTo($index)"></button>
+                    }
+                  </div>
+                } @else {
+                  <div class="carousel-progress" aria-hidden="true"><span [style.width.%]="(activeIndex() + 1) / visibleResults().length * 100"></span></div>
+                }
+              </div>
+              <button type="button" class="carousel-arrow next" [disabled]="activeIndex() === visibleResults().length - 1"
+                      [attr.aria-label]="'Résultat suivant' | translate" (click)="goTo(activeIndex() + 1)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+              </button>
+            </nav>
+          }
+        </div>
+      } @else { <p class="empty">{{ "Aucun Istikhradj trouvé pour ce nombre." | translate }}</p> }
+      @if (copyMessage()) { <p class="notice copy-toast" role="status">{{ (copyMessage()) | translate }}</p> }
+    </section>
+  </div>
+  }
+</main>

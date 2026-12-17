@@ -1,0 +1,15 @@
+<ion-app>
+  @if (webLocked()) {
+    <app-web-access-gate></app-web-access-gate>
+  } @else {
+  <ion-router-outlet></ion-router-outlet>
+  }
+  @if (onboarding() && !webLocked()) {
+    <app-onboarding [class.leaving]="onboardingLeaving()" (finished)="closeOnboarding()"></app-onboarding>
+  }
+  @if (screenProtection.notice(); as notice) {
+    <div class="capture-notice" role="alert" (click)="screenProtection.dismiss()">
+      {{ i18n.t(notice === 'RECORDING' ? "L’enregistrement de l’écran est interdit : le contenu est masqué pendant l’enregistrement." : "Les captures d’écran sont interdites. Utilisez les boutons de copie pour reprendre un résultat.") }}
+    </div>
+  }
+</ion-app>

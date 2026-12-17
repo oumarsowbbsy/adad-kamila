@@ -1,0 +1,88 @@
+:host { display: block; }
+
+.arabic-keyboard {
+  padding: 12px 8px 10px;
+  background: var(--ak-surface-3);
+  border: 1px solid var(--ak-border);
+  border-radius: var(--ak-r-xl);
+  box-shadow: var(--ak-shadow-md);
+}
+
+.keyboard-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 6px 10px;
+  color: var(--ak-text-2);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.keyboard-caption {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ak-surface);
+  color: var(--ak-text-2);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.keyboard-row { display: flex; justify-content: center; gap: 4px; margin-bottom: 6px; }
+
+%key {
+  appearance: none;
+  -webkit-appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  color: var(--ak-text);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  transition: transform .08s, background .12s;
+  &:active { transform: translateY(1px) scale(.96); }
+}
+
+.keyboard-key {
+  @extend %key;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 46px;
+  padding: 0;
+  border-radius: 9px;
+  background: var(--ak-surface);
+  box-shadow: 0 1.5px 0 var(--ak-border-strong);
+  font-family: var(--ak-font-ar);
+  font-size: clamp(18px, 4.4vw, 23px);
+  font-weight: 600;
+  &:active { background: var(--ak-primary); color: var(--ak-on-primary); box-shadow: none; }
+}
+
+.keyboard-controls { display: flex; gap: 6px; margin-top: 8px; }
+
+.keyboard-space,
+.keyboard-delete {
+  @extend %key;
+  gap: 8px;
+  height: 46px;
+  border-radius: 11px;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  small { font-size: 11px; font-weight: 500; color: var(--ak-text-2); }
+}
+
+.keyboard-space { flex: 2; background: var(--ak-surface); box-shadow: 0 1.5px 0 var(--ak-border-strong); }
+.keyboard-delete { flex: 1; background: var(--ak-border); color: var(--ak-text); }
+.keyboard-delete[aria-expanded="true"] { background: var(--ak-primary); color: var(--ak-on-primary); }
+
+@media (max-width: 380px) {
+  .arabic-keyboard { padding-inline: 5px; }
+  .keyboard-row { gap: 3px; }
+  .keyboard-key { height: 42px; border-radius: 7px; }
+}

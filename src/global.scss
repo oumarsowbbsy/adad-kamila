@@ -1,0 +1,483 @@
+/*
+ * Ionic Core CSS
+ */
+@import "@ionic/angular/css/core.css";
+
+/*
+ * Basic CSS for apps built with Ionic
+ */
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+/*
+ * Optional CSS utilities
+ */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+/* ==========================================================================
+ * Design system Adad Kamila — « Encre & Or »
+ * Neutres chauds, encre de nuit pour l'action principale, or ancien en
+ * accent rare. Le vert est réservé au sens « succès ». Tous les composants
+ * passent par ces tokens : le mode sombre ne redéfinit que :root.
+ * Contrastes vérifiés WCAG AA (texte ≥ 4.5:1, texte atténué ≥ 4.5:1 sur --ak-bg).
+ * ========================================================================== */
+
+@mixin light-tokens {
+  color-scheme: light;
+  --ak-bg: #f6f5f1;
+  --ak-bg-rgb: 246, 245, 241;
+  --ak-surface: #ffffff;
+  --ak-surface-2: #fafaf7;
+  --ak-surface-3: #eeede8;
+  --ak-border: #e5e3dc;
+  --ak-border-strong: #cfccc2;
+  --ak-text: #18181c;
+  --ak-text-rgb: 24, 24, 28;
+  --ak-text-2: #4a4950;
+  --ak-muted: #6b6a72;
+  --ak-primary: #1d2130;
+  --ak-primary-rgb: 29, 33, 48;
+  --ak-primary-strong: #11131c;
+  --ak-primary-tint: #343a4d;
+  --ak-primary-soft: #ebecf1;
+  --ak-link: #2a3352;
+  --ak-on-primary: #ffffff;
+  --ak-on-primary-rgb: 255, 255, 255;
+  --ak-gold: #b28a3c;
+  --ak-gold-strong: #82621f;
+  --ak-gold-soft: #f6efe0;
+  --ak-gold-on-dark: #e2c27e;
+  --ak-danger: #b0362e;
+  --ak-danger-rgb: 176, 54, 46;
+  --ak-danger-soft: #fcefed;
+  --ak-success: #2b6e4b;
+  --ak-success-soft: #e8f2ec;
+  --ak-warning: #8f5a07;
+  --ak-warning-soft: #fbf2df;
+  --ak-info: #2e57a0;
+  --ak-info-soft: #eaf0fa;
+  --ak-hero: linear-gradient(160deg, #2b3043 0%, #1b1e2b 50%, #101219 100%);
+  --ak-hero-edge: rgba(226, 194, 126, .28);
+  --ak-shadow-sm: 0 1px 2px rgba(24, 24, 28, .04), 0 2px 8px rgba(24, 24, 28, .04);
+  --ak-shadow-md: 0 1px 2px rgba(24, 24, 28, .04), 0 12px 32px -14px rgba(24, 24, 28, .22);
+  --ak-shadow-lg: 0 2px 4px rgba(16, 18, 25, .08), 0 20px 40px -18px rgba(16, 18, 25, .5);
+  --ak-nav-bg: rgba(255, 255, 255, .88);
+}
+
+@mixin dark-tokens {
+  color-scheme: dark;
+  --ak-bg: #0f1013;
+  --ak-bg-rgb: 15, 16, 19;
+  --ak-surface: #17181c;
+  --ak-surface-2: #1c1d22;
+  --ak-surface-3: #24252b;
+  --ak-border: #2a2b32;
+  --ak-border-strong: #3b3c45;
+  --ak-text: #eeece7;
+  --ak-text-rgb: 238, 236, 231;
+  --ak-text-2: #bdbbc2;
+  --ak-muted: #908e98;
+  --ak-primary: #ebe6da;
+  --ak-primary-rgb: 235, 230, 218;
+  --ak-primary-strong: #d9d3c4;
+  --ak-primary-tint: #f3efe6;
+  --ak-primary-soft: #26272f;
+  --ak-link: #e2c88e;
+  --ak-on-primary: #15161b;
+  --ak-on-primary-rgb: 21, 22, 27;
+  --ak-gold: #d4b26a;
+  --ak-gold-strong: #e3c587;
+  --ak-gold-soft: #2a2417;
+  --ak-gold-on-dark: #e6c886;
+  --ak-danger: #f08b81;
+  --ak-danger-rgb: 240, 139, 129;
+  --ak-danger-soft: #36201e;
+  --ak-success: #78c99d;
+  --ak-success-soft: #18291f;
+  --ak-warning: #efc06c;
+  --ak-warning-soft: #30270f;
+  --ak-info: #93b6ef;
+  --ak-info-soft: #1a2333;
+  --ak-hero: linear-gradient(160deg, #2a2d3a 0%, #1c1e27 50%, #13141a 100%);
+  --ak-hero-edge: rgba(226, 194, 126, .22);
+  --ak-shadow-sm: 0 1px 2px rgba(0, 0, 0, .4);
+  --ak-shadow-md: 0 14px 30px -14px rgba(0, 0, 0, .7);
+  --ak-shadow-lg: 0 22px 44px -18px rgba(0, 0, 0, .8);
+  --ak-nav-bg: rgba(23, 24, 28, .9);
+}
+
+:root {
+  @include light-tokens;
+
+  --ak-r-sm: 10px;
+  --ak-r: 14px;
+  --ak-r-lg: 20px;
+  --ak-r-xl: 26px;
+  --ak-font: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --ak-font-ar-ui: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+  --ak-font-ar: "Noto Naskh Arabic", "Amiri", "Geeza Pro", serif;
+  --ak-font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --ak-ease: cubic-bezier(.2, .8, .2, 1);
+
+  /* Passerelle vers les variables Ionic */
+  --ion-font-family: var(--ak-font);
+  --ion-background-color: var(--ak-bg);
+  --ion-background-color-rgb: var(--ak-bg-rgb);
+  --ion-text-color: var(--ak-text);
+  --ion-text-color-rgb: var(--ak-text-rgb);
+  --ion-toolbar-background: var(--ak-bg);
+  --ion-toolbar-color: var(--ak-text);
+  --ion-item-background: var(--ak-surface);
+  --ion-border-color: var(--ak-border);
+  --ion-placeholder-color: var(--ak-muted);
+
+  --ion-color-primary: var(--ak-primary);
+  --ion-color-primary-rgb: var(--ak-primary-rgb);
+  --ion-color-primary-contrast: var(--ak-on-primary);
+  --ion-color-primary-contrast-rgb: var(--ak-on-primary-rgb);
+  --ion-color-primary-shade: var(--ak-primary-strong);
+  --ion-color-primary-tint: var(--ak-primary-tint);
+
+  --ion-color-danger: var(--ak-danger);
+  --ion-color-danger-rgb: var(--ak-danger-rgb);
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #9a312a;
+  --ion-color-danger-tint: #ba4e47;
+
+  --ion-color-medium: var(--ak-muted);
+  --ion-color-medium-shade: var(--ak-text-2);
+  --ion-color-light-shade: var(--ak-border);
+  --ion-color-warning: var(--ak-warning);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { @include dark-tokens; }
+}
+:root[data-theme="dark"] { @include dark-tokens; }
+
+/* ---------- Base ---------- */
+html,
+body,
+ion-app {
+  background: var(--ak-bg);
+  color: var(--ak-text);
+}
+
+body {
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+}
+
+html[dir="rtl"] { --ion-font-family: var(--ak-font-ar-ui); --ak-font: var(--ak-font-ar-ui); --ak-font-display: var(--ak-font-ar-ui); }
+
+::selection { background: var(--ak-gold-soft); color: var(--ak-text); }
+
+[lang="ar"] { font-family: var(--ak-font-ar); }
+
+input, select, textarea, button { font-family: inherit; }
+input[type="number"] { direction: ltr; }
+
+h1, h2, h3 { color: var(--ak-text); letter-spacing: -.015em; }
+h1 { font-family: var(--ak-font-display); font-size: 26px; font-weight: 600; line-height: 1.2; letter-spacing: -.02em; margin: 4px 0 8px; font-optical-sizing: auto; }
+h2 { font-size: 18px; font-weight: 700; line-height: 1.3; }
+h3 { font-size: 16px; font-weight: 700; }
+p { line-height: 1.6; }
+small, time { color: var(--ak-muted); }
+strong { font-weight: 700; }
+
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--ak-gold) 65%, transparent); outline-offset: 2px; }
+
+/* ---------- Boutons Ionic ---------- */
+ion-button {
+  --border-radius: var(--ak-r);
+  --box-shadow: none;
+  --padding-start: 18px;
+  --padding-end: 18px;
+  height: 46px;
+  margin-inline: 0 8px;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: 0;
+  text-transform: none;
+  transition: transform .15s var(--ak-ease);
+}
+ion-button:active { transform: scale(.98); }
+ion-button[expand="block"] { margin-inline: 0; }
+ion-button[size="small"] { height: 40px; --border-radius: var(--ak-r-sm); --padding-start: 12px; --padding-end: 12px; font-size: 13px; }
+ion-button:not([fill]), ion-button[fill="solid"] {
+  --background: var(--ak-primary);
+  --background-hover: var(--ak-primary-strong);
+  --background-activated: var(--ak-primary-strong);
+  --color: var(--ak-on-primary);
+}
+ion-button:not([fill])[color="danger"], ion-button[fill="solid"][color="danger"] { --background: #b0362e; --background-activated: #962c25; --color: #fff; }
+ion-button[disabled] { opacity: .45; }
+ion-button[fill="outline"] {
+  --border-width: 1.5px;
+  --border-color: var(--ak-border-strong);
+  --color: var(--ak-text);
+  --background-hover: var(--ak-surface-3);
+  --background-activated: var(--ak-surface-3);
+  --background: var(--ak-surface);
+}
+ion-button[fill="clear"] { --color: var(--ak-link); --background-hover: var(--ak-surface-3); --background-activated: var(--ak-surface-3); }
+ion-button[fill="clear"][color="danger"] { --color: var(--ak-danger); --background-hover: var(--ak-danger-soft); --background-activated: var(--ak-danger-soft); }
+
+ion-spinner { --color: currentColor; }
+
+/* ---------- Champs de formulaire (spécificité nulle : surchargeables) ---------- */
+:where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [class*="native"]), select, textarea:not([class*="native"])) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--ak-border);
+  border-radius: var(--ak-r);
+  background-color: var(--ak-surface);
+  color: var(--ak-text);
+  font: inherit;
+  font-size: 15px;
+  transition: border-color .2s, box-shadow .2s, background-color .2s;
+  -webkit-appearance: none;
+  appearance: none;
+}
+:where(textarea:not([class*="native"])) { resize: vertical; line-height: 1.6; }
+:where(textarea[lang="ar"]) { font-family: var(--ak-font-ar); font-size: 22px; line-height: 1.8; }
+:where(input, select, textarea)::placeholder { color: var(--ak-muted); opacity: 1; }
+:where(input:not([type="checkbox"], [type="radio"], [type="file"], [class*="native"]), select, textarea:not([class*="native"])):focus {
+  outline: none;
+  border-color: var(--ak-text-2);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ak-gold) 20%, transparent);
+}
+:where(input, select, textarea):disabled { opacity: .6; cursor: not-allowed; }
+:where(input.ng-invalid.ng-touched, textarea.ng-invalid.ng-touched, select.ng-invalid.ng-touched) { border-color: var(--ak-danger); }
+
+:where(select) {
+  padding-inline-end: 42px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b6a72' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 18px;
+  background-position: right 14px center;
+}
+html[dir="rtl"] :where(select) { background-position: left 14px center; }
+
+:where(input[type="checkbox"], input[type="radio"]) {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--ak-text);
+  cursor: pointer;
+}
+
+:where(input[type="file"]) { width: 100%; font-size: 13px; color: var(--ak-muted); }
+input[type="file"]::file-selector-button {
+  margin-inline-end: 12px;
+  padding: 10px 14px;
+  border: 1.5px dashed var(--ak-border-strong);
+  border-radius: var(--ak-r-sm);
+  background: var(--ak-surface-2);
+  color: var(--ak-text);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+:where(label) { color: var(--ak-text); font-size: 14px; font-weight: 650; }
+:where(fieldset) { border: 0; margin: 0; padding: 0; min-width: 0; }
+:where(legend) { padding: 0; margin-bottom: 10px; font-size: 14px; font-weight: 700; color: var(--ak-text); }
+
+/* ---------- Accordéons ---------- */
+:where(details) > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  list-style: none;
+  cursor: pointer;
+  color: var(--ak-text);
+  font-weight: 650;
+  font-size: 14px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+:where(details) > summary::-webkit-details-marker { display: none; }
+:where(details) > summary::after {
+  content: "";
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  margin-inline-end: 4px;
+  border-inline-end: 2px solid var(--ak-muted);
+  border-block-end: 2px solid var(--ak-muted);
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform .25s var(--ak-ease);
+}
+:where(details[open]) > summary::after { transform: translateY(2px) rotate(-135deg); }
+
+@import "theme/shell";
+
+/* ---------- Briques partagées par les écrans ---------- */
+.card {
+  margin: 16px 0;
+  padding: 18px;
+  background: var(--ak-surface);
+  border: 1px solid var(--ak-border);
+  border-radius: var(--ak-r-lg);
+  box-shadow: var(--ak-shadow-sm);
+}
+.card > :first-child { margin-top: 0; }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0; }
+.actions ion-button { margin: 0; }
+
+.hint, .note { color: var(--ak-muted); font-size: 13px; line-height: 1.5; }
+
+.error, .notice, .warning-box {
+  display: block;
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: var(--ak-r);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.error { color: var(--ak-danger); background: var(--ak-danger-soft); border: 1px solid color-mix(in srgb, var(--ak-danger) 22%, transparent); }
+.notice { color: var(--ak-success); background: var(--ak-success-soft); border: 1px solid color-mix(in srgb, var(--ak-success) 22%, transparent); }
+
+.empty {
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  margin: 18px 0;
+  padding: 34px 20px;
+  border: 1.5px dashed var(--ak-border-strong);
+  border-radius: var(--ak-r-lg);
+  background: var(--ak-surface-2);
+  color: var(--ak-muted);
+  font-size: 14px;
+  text-align: center;
+}
+.empty::before {
+  content: "";
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 50% 50%, var(--ak-gold) 0 4px, transparent 5px),
+    var(--ak-gold-soft);
+}
+
+.screen-intro { margin: 0 0 18px; color: var(--ak-text-2); font-size: 15px; line-height: 1.55; max-width: 60ch; }
+
+
+.section-title { margin: 28px 0 10px; font-size: 12px; font-weight: 700; color: var(--ak-muted); text-transform: uppercase; letter-spacing: .1em; }
+
+/* Pastilles de statut (contributions, demandes au support) */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--ak-gold-soft);
+  color: var(--ak-gold-strong);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.status:is([data-status="APPROVED"], [data-status="RESOLVED"]) { background: var(--ak-success-soft); color: var(--ak-success); }
+.status[data-status="REJECTED"] { background: var(--ak-danger-soft); color: var(--ak-danger); }
+.status[data-status="NEEDS_CORRECTION"] { background: var(--ak-warning-soft); color: var(--ak-warning); }
+.status:is([data-status="UNDER_REVIEW"], [data-status="IN_PROGRESS"]) { background: var(--ak-info-soft); color: var(--ak-info); }
+.status:is([data-status="ARCHIVED"], [data-status="CLOSED"]) { background: var(--ak-surface-3); color: var(--ak-muted); }
+
+/* Élément de liste cliquable (proposition, demande) */
+.list-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin: 10px 0;
+  padding: 16px;
+  border: 1px solid var(--ak-border);
+  border-radius: var(--ak-r-lg);
+  background: var(--ak-surface);
+  box-shadow: var(--ak-shadow-sm);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: transform .15s var(--ak-ease), border-color .2s;
+}
+.list-item:active:not(:disabled) { transform: scale(.985); border-color: var(--ak-border-strong); }
+.list-item:disabled { opacity: .6; cursor: default; }
+.meta { color: var(--ak-muted); font-size: 13px; }
+
+/* ---------- Popovers ---------- */
+ion-popover {
+  --background: var(--ak-surface);
+  --box-shadow: var(--ak-shadow-lg);
+  --border-radius: var(--ak-r-lg);
+}
+ion-action-sheet, ion-alert { --background: var(--ak-surface); --color: var(--ak-text); }
+/* Textes des fenêtres lisibles en mode clair comme en mode nuit (Ionic utilise sinon des gris fixes). */
+:root ion-alert .alert-title { color: var(--ak-text); }
+:root ion-alert .alert-sub-title, :root ion-alert .alert-message { color: var(--ak-text-2); }
+:root ion-alert .alert-input { color: var(--ak-text); background: var(--ak-surface-2); border: 1px solid var(--ak-border); border-radius: 8px; padding: 10px 12px; }
+:root ion-alert .alert-input::placeholder { color: var(--ak-text-2); opacity: .7; }
+:root ion-alert .alert-button { color: var(--ak-text); }
+
+/* ---------- Animations ---------- */
+@keyframes ak-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ak-pop {
+  from { opacity: 0; transform: scale(.94) translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ak-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ak-slide-down { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: none; } }
+@keyframes ak-slide-up { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: none; } }
+@keyframes ak-bounce { 0% { transform: scale(1); } 35% { transform: scale(.82) translateY(2px); } 70% { transform: scale(1.14) translateY(-3px); } 100% { transform: scale(1) translateY(-1px); } }
+@keyframes ak-shimmer { from { transform: translateX(-120%) skewX(-18deg); } to { transform: translateX(320%) skewX(-18deg); } }
+@keyframes ak-count { from { opacity: 0; transform: scale(.6); filter: blur(8px); } 60% { opacity: 1; transform: scale(1.06); filter: none; } to { opacity: 1; transform: none; } }
+
+/* Entrée en cascade : chaque enfant direct d'un .ak-stagger apparaît l'un après l'autre */
+.ak-stagger > * { animation: ak-rise .55s var(--ak-ease) both; }
+@for $i from 1 through 12 {
+  .ak-stagger > :nth-child(#{$i}) { animation-delay: #{($i - 1) * 70}ms; }
+}
+
+/* Après l'écran d'accueil : la barre du haut et la navigation glissent en place */
+html.ak-app-ready .app-toolbar { animation: ak-slide-down .6s .15s var(--ak-ease) both; }
+html.ak-app-ready .bottom-nav { animation: ak-slide-up .6s .25s var(--ak-ease) both; }
+
+/* Respect de « réduire les animations » : on garde les fondus, on supprime les grands mouvements. */
+@media (prefers-reduced-motion: reduce) {
+  .ak-stagger > *, .page-container, .result-card { animation-name: ak-fade !important; }
+  *, *::before, *::after { animation-iteration-count: 1 !important; }
+}
+
+/* Rappel après une capture ou pendant un enregistrement d'écran (iOS). */
+.capture-notice {
+  position: fixed; z-index: 100000; inset-inline: 16px; top: calc(env(safe-area-inset-top, 0px) + 12px);
+  padding: 12px 14px; border-radius: 12px; background: var(--ak-primary); color: var(--ak-on-primary);
+  font-size: 14px; line-height: 1.45; box-shadow: 0 8px 24px rgba(var(--ak-primary-rgb), .25); cursor: pointer;
+}
+
+/* Suppression du compte : le bouton qui supprime est en rouge. */
+:root .delete-account-alert .alert-button-role-destructive { color: var(--ak-danger); font-weight: 800; }

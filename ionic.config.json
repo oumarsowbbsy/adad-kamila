@@ -1,0 +1,7 @@
+{
+  "name": "adad-mobile",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

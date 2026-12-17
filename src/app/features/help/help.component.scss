@@ -1,0 +1,25 @@
+:host { display: block; color: var(--ak-text); }
+p, li { overflow-wrap: anywhere; }
+p { white-space: pre-wrap; }
+h2 { margin: 0 0 8px; }
+.getting-started { background: var(--ak-gold-soft); border-color: color-mix(in srgb, var(--ak-gold) 30%, var(--ak-border)); }
+.getting-started ol { margin: 12px 0; padding-inline-start: 20px; }
+.getting-started li { margin: 8px 0; line-height: 1.5; }
+.getting-started li::marker { color: var(--ak-gold-strong); font-weight: 800; }
+.getting-started > p { margin-bottom: 0; color: var(--ak-text-2); font-size: 13px; }
+.faq { padding-block: 8px 4px; }
+.faq h2 { margin: 10px 0 4px; }
+.faq details { border-bottom: 1px solid var(--ak-border); }
+.faq details:last-child { border-bottom: 0; }
+.faq details p { margin: 0 0 14px; color: var(--ak-text-2); font-size: 14px; }
+label { display: block; margin: 16px 0 7px; }
+.ticket strong { font-size: 15px; }
+.message { margin: 12px 0; padding: 12px 14px; border-radius: 16px 16px 16px 4px; background: var(--ak-surface-3); font-size: 14px; }
+.message.from-support { border-radius: 16px 16px 4px 16px; background: var(--ak-gold-soft); }
+.message p { margin: 6px 0; }
+.message small { font-size: 12px; }
+article form { margin-top: 12px; }
+article form ion-button { margin-top: 12px; }
+.legal ul { margin: 8px 0; padding-inline-start: 20px; display: grid; gap: 6px; }
+.legal a { color: var(--ak-primary, inherit); font-weight: 600; }
+.legal-updated { margin: 0; color: var(--ak-text-2); font-size: 13px; }

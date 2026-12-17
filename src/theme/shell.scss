@@ -1,0 +1,132 @@
+/* Coquille de l'application : barre supérieure et navigation inférieure (écran d'accueil). */
+/* ---------- Barre supérieure ---------- */
+.app-toolbar {
+  --background: var(--ak-bg);
+  --color: var(--ak-text);
+  --border-width: 0;
+  --min-height: 60px;
+  padding-inline: 6px;
+  ion-title { text-align: center; font-family: var(--ak-font-ar); font-size: 23px; font-weight: 600; letter-spacing: 0; color: var(--ak-text); }
+}
+.settings-button {
+  display: grid; place-items: center; width: 44px; height: 44px; margin-inline-start: 6px;
+  border: 1px solid var(--ak-border); border-radius: 13px; background: var(--ak-surface);
+  color: var(--ak-text); box-shadow: var(--ak-shadow-sm); cursor: pointer; transition: transform .15s;
+  &:active { transform: scale(.94); }
+  &[aria-expanded="true"] { background: var(--ak-primary); border-color: var(--ak-primary); color: var(--ak-on-primary); }
+}
+.theme-toggle {
+  position: relative; display: grid; place-items: center; width: 40px; height: 40px; margin-inline-end: 4px; overflow: hidden;
+  border: 1px solid var(--ak-border); border-radius: 999px; background: var(--ak-surface);
+  color: var(--ak-gold-strong); box-shadow: var(--ak-shadow-sm); cursor: pointer; transition: transform .15s, background .3s, color .3s;
+  &:active { transform: scale(.92); }
+  svg { position: absolute; width: 20px; height: 20px; transition: transform .45s var(--ak-ease), opacity .3s; }
+  .moon { opacity: 0; transform: translateY(120%) rotate(-40deg); }
+  &.is-dark { color: var(--ak-gold); }
+  &.is-dark .sun { opacity: 0; transform: translateY(-120%) rotate(60deg); }
+  &.is-dark .moon { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .theme-toggle svg { transition: opacity .2s; } }
+.help-button {
+  display: grid; place-items: center; width: 40px; height: 40px; margin-inline-end: 6px;
+  border: 1px solid var(--ak-border); border-radius: 999px; background: var(--ak-surface);
+  color: var(--ak-text); box-shadow: var(--ak-shadow-sm); cursor: pointer; transition: transform .15s;
+  &:active { transform: scale(.92); }
+}
+
+/* ---------- Navigation inférieure : barre flottante + pastille glissante ---------- */
+.app-footer { flex: 0 0 auto; background: transparent; }
+.bottom-nav {
+  --n: 6; --pad: 5px;
+  position: relative; z-index: 20; display: grid; grid-template-columns: repeat(var(--n), 1fr);
+  max-width: 520px; margin: 0 auto;
+  margin-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+  margin-bottom: calc(10px + env(safe-area-inset-bottom));
+  padding: var(--pad);
+  border: 1px solid var(--ak-border); border-radius: 24px;
+  background: var(--ak-nav-bg); box-shadow: var(--ak-shadow-lg);
+  -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px);
+}
+@media (min-width: 544px) { .bottom-nav { margin-inline: auto; } }
+
+/* Pastille qui glisse sous l'onglet actif */
+.nav-indicator {
+  position: absolute; inset-block: var(--pad); inset-inline-start: var(--pad);
+  width: calc((100% - 2 * var(--pad)) / var(--n));
+  border-radius: 18px; background: var(--ak-primary-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ak-gold) 22%, transparent);
+  transform: translateX(calc(var(--i, 0) * 100%)); opacity: 0;
+  transition: transform .4s var(--ak-ease), opacity .25s;
+  pointer-events: none;
+}
+[dir='rtl'] .nav-indicator { transform: translateX(calc(var(--i, 0) * -100%)); }
+.bottom-nav.has-active .nav-indicator { opacity: 1; }
+
+.nav-item {
+  position: relative; display: flex; min-width: 0; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 54px; padding: 6px 2px 5px; border: 0; border-radius: 18px; background: transparent; color: var(--ak-muted);
+  font: inherit; font-size: 10.5px; font-weight: 600; cursor: pointer; transition: color .25s;
+  -webkit-tap-highlight-color: transparent;
+  &:focus-visible { outline: 2px solid var(--ak-gold); outline-offset: -2px; }
+}
+.nav-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-icon {
+  display: grid; place-items: center; width: 26px; height: 26px; transition: transform .25s var(--ak-ease);
+  svg { width: 22px; height: 22px; }
+  .fill { fill: transparent; transition: fill .3s; }
+}
+.nav-item:active .nav-icon { transform: scale(.88); }
+.nav-item.active { color: var(--ak-text); font-weight: 700; }
+.nav-item.active .nav-icon {
+  transform: translateY(-1px); color: var(--ak-gold-strong);
+  svg { stroke-width: 2; animation: ak-bounce .5s var(--ak-ease) both; }
+  .fill { fill: var(--ak-gold-soft); }
+}
+
+@media (max-width: 370px) { .bottom-nav { --pad: 4px; margin-inline: 8px; } .nav-item { font-size: 9.5px; } }
+@media (max-height: 650px) { .app-toolbar { --min-height: 52px; } .nav-item { min-height: 46px; } .nav-label { font-size: 10px; } }
+@media (prefers-reduced-motion: reduce) { .nav-indicator { transition: opacity .2s; } .nav-item.active .nav-icon svg { animation: none; } }
+
+/* ---------- Page Scanner ---------- */
+.scan-intro { margin: 0 0 16px; color: var(--ak-text-2); font-size: 14px; line-height: 1.55; }
+.scan-sources { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.scan-source {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 132px; padding: 18px 12px;
+  border: 1px solid var(--ak-border); border-radius: var(--ak-r-lg); background: var(--ak-surface); box-shadow: var(--ak-shadow-sm);
+  color: var(--ak-text); font: inherit; text-align: center; cursor: pointer; transition: transform .15s, border-color .2s;
+  strong { font-size: 14px; font-weight: 700; }
+  .scan-entry-icon { width: 52px; height: 52px; border-radius: 16px; }
+  .scan-entry-icon svg { width: 26px; height: 26px; }
+  &:active:not(:disabled) { transform: scale(.97); border-color: color-mix(in srgb, var(--ak-gold) 50%, var(--ak-border)); }
+  &:disabled { opacity: .5; cursor: default; }
+}
+
+/* ---------- Scan ---------- */
+.ocr-section { margin: 14px 0 0; }
+.scan-entry {
+  display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px;
+  border: 1px solid var(--ak-border); border-radius: var(--ak-r-lg);
+  background: var(--ak-surface); box-shadow: var(--ak-shadow-sm); color: var(--ak-text); text-align: start; font: inherit; cursor: pointer; transition: transform .15s;
+  &:active:not(:disabled) { transform: scale(.985); }
+  &:disabled { opacity: .5; cursor: default; }
+}
+.scan-entry-icon { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; background: var(--ak-gold-soft); color: var(--ak-gold-strong); box-shadow: var(--ak-shadow-sm); }
+.scan-entry-icon svg { width: 23px; height: 23px; }
+.scan-entry-text { display: flex; flex: 1; flex-direction: column; gap: 3px; }
+.scan-entry-text strong { font-size: 15px; font-weight: 700; }
+.scan-entry-text > span { font-size: 12px; color: var(--ak-text-2); }
+.scan-entry-arrow { width: 18px; height: 18px; flex-shrink: 0; color: var(--ak-muted); }
+[dir='rtl'] .scan-entry-arrow { transform: rotate(180deg); }
+.ocr-loading { display: flex; align-items: center; gap: 12px; margin: 14px 0; color: var(--ak-link); font-size: 14px; font-weight: 600; }
+.ocr-review { margin-top: 14px; padding: 18px; border: 1px solid var(--ak-border); border-radius: var(--ak-r-lg); background: var(--ak-surface); box-shadow: var(--ak-shadow-md); animation: ak-pop .25s var(--ak-ease) both; }
+.ocr-review h2 { margin: 0 0 4px; }
+.ocr-review p { margin: 0; color: var(--ak-text-2); font-size: 14px; }
+.ocr-preview { display: block; width: 100%; max-height: 260px; margin: 14px 0; object-fit: contain; border-radius: var(--ak-r); background: var(--ak-surface-3); }
+.ocr-editor { margin: 12px 0; border: 1.5px solid var(--ak-border); border-radius: var(--ak-r); --padding-start: 14px; --padding-end: 14px; }
+.ocr-actions { display: flex; gap: 8px; ion-button { flex: 1; margin: 0; } }
+
+
+/* Clavier du téléphone ouvert (classe posée par AppComponent) : on libère la place pour le champ saisi. */
+html.ak-keyboard-open .app-footer { display: none; }
+html.ak-keyboard-open .search-submit,
+html.ak-keyboard-open .calculate-button { position: relative; bottom: auto; }

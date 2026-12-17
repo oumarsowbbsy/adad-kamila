@@ -1,0 +1,40 @@
+<section [class.compact]="!showPreferences()">
+  <h2>{{ 'Notifications' | translate }}</h2>
+  @if (showInbox()) {
+  <p class="hint" role="status">{{ '{0} notification(s) non lue(s)' | translate:[store.unreadCount()] }}</p>
+  <div class="inbox-controls">
+    <ion-button fill="clear" size="small" [disabled]="store.busy() || store.actionBusy()" [attr.aria-pressed]="!store.unreadOnly()" (click)="store.filterUnread(false)">{{ 'Toutes' | translate }}</ion-button>
+    <ion-button fill="clear" size="small" [disabled]="store.busy() || store.actionBusy()" [attr.aria-pressed]="store.unreadOnly()" (click)="store.filterUnread(true)">{{ 'Non lues' | translate }}</ion-button>
+    <ion-button fill="clear" size="small" [disabled]="store.busy() || store.actionBusy() || store.unreadCount() === 0" (click)="store.markAllRead()">{{ 'Tout marquer comme lu' | translate }}</ion-button>
+  </div>
+  }
+  @if (showPreferences()) {
+  @if (store.settings(); as settings) {
+    <label><input type="checkbox" [ngModel]="settings.preferences.emailEnabled" [disabled]="store.busy()" (ngModelChange)="store.preferences($event, settings.preferences.pushEnabled)" />{{ 'Recevoir les statuts par email' | translate }}</label>
+    @if (!settings.emailAvailable) { <p>{{ 'L’envoi des emails doit être configuré par l’administrateur.' | translate }}</p> }
+    <label><input type="checkbox" [ngModel]="settings.preferences.pushEnabled" [disabled]="store.busy()" (ngModelChange)="store.preferences(settings.preferences.emailEnabled, $event)" />{{ 'Recevoir les notifications push' | translate }}</label>
+    @if (settings.preferences.pushEnabled) {
+      <ion-button fill="outline" [disabled]="store.busy()" (click)="store.activate()">{{ 'Activer le push sur cet appareil' | translate }}</ion-button>
+      @if (store.deviceEnabled()) { <p>{{ 'Notifications push activées sur cet appareil.' | translate }}</p> }
+    }
+    <p>{{ 'Les notifications concernent les statuts de vos contributions et de vos demandes, ainsi que les réponses du support.' | translate }}</p>
+  }
+  }
+  @if (store.error()) { <p class="error" role="alert">{{ store.error() | translateError }}</p> }
+  @if (store.notice()) { <p role="status">{{ store.notice() | translate }}</p> }
+  @if (showInbox()) {
+  <ion-button fill="clear" [disabled]="store.busy() || store.actionBusy()" (click)="store.load()">{{ 'Actualiser' | translate }}</ion-button>
+  @for (event of store.items(); track event.id) {
+    <article [class.unread]="!event.readAt">
+      <strong>{{ title(event) | translate }}</strong><p>{{ status(event.status) | translate }}</p>
+      @if (event.event === 'REPLY') { <p>{{ 'Le support vous a répondu.' | translate }}</p> }
+      <time>{{ event.createdAt | localizedDate }}</time>
+      <ion-button size="small" fill="clear" [disabled]="store.busy() || store.actionBusy()" (click)="open(event)">{{ 'Ouvrir le dossier' | translate }}</ion-button>
+      @if (!event.readAt) { <ion-button size="small" fill="clear" [disabled]="store.busy() || store.actionBusy()" (click)="store.markRead(event.id)">{{ 'Marquer comme lue' | translate }}</ion-button> }
+      @else { <span class="read-label">{{ 'Lue' | translate }}</span> }
+    </article>
+  } @empty { @if (!store.busy() && !store.error()) { <p class="empty">{{ (store.unreadOnly() ? 'Aucune notification non lue.' : 'Aucune notification pour le moment.') | translate }}</p> } }
+  @if (store.busy()) { <p role="status">{{ 'Chargement des notifications…' | translate }}</p> }
+  @if (store.hasMore()) { <ion-button fill="clear" [disabled]="store.busy() || store.actionBusy()" (click)="store.load(true)">{{ 'Voir la suite' | translate }}</ion-button> }
+  }
+</section>

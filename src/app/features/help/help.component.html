@@ -1,0 +1,72 @@
+<section class="help">
+  <h1>{{ "Aide et contact" | translate }}</h1>
+  <p class="screen-intro">{{ "Comprendre les calculs, retrouver vos informations et contacter le support." | translate }}</p>
+  <app-contact-card></app-contact-card>
+  <section class="card getting-started">
+    <h2>{{ "Bien démarrer" | translate }}</h2>
+    <ol><li><strong>{{ "Calculer :" | translate }}</strong> {{ "un texte arabe vers sa valeur numérique." | translate }}</li><li><strong>{{ "Istikhradj :" | translate }}</strong> {{ "un nombre vers son Istikhradj." | translate }}</li><li><strong>{{ "Historique :" | translate }}</strong> {{ "retrouver vos opérations après connexion." | translate }}</li><li><strong>{{ "Contribuer :" | translate }}</strong> {{ "proposer un Istikhradj à vérifier." | translate }}</li></ol>
+    <p>{{ "Le détail du calcul permet de vérifier les règles appliquées. Une égalité numérique ne constitue pas une recommandation de pratique." | translate }}</p>
+  </section>
+  <section class="card faq"><h2>{{ "Questions fréquentes" | translate }}</h2>
+    @for (question of faq; track question[0]) { <details><summary>{{ (question[0]) | translate }}</summary><p>{{ (question[1]) | translate }}</p></details> }
+  </section>
+  <section class="card legal"><h2>{{ "Documents juridiques" | translate }}</h2>
+    <ul>@for (doc of legalDocuments; track doc.id) { <li><a [href]="doc.url" target="_blank" rel="noopener">{{ doc.title | translate }}</a></li> }</ul>
+    <p class="legal-updated">{{ "Mis à jour le {0}" | translate:[legalUpdated()] }}</p>
+  </section>
+  <h2 class="section-title">{{ "Contacter le support" | translate }}</h2>
+  @if (!auth.authenticated()) {
+    <p class="hint">{{ "Connectez-vous pour envoyer une demande et retrouver les réponses du support." | translate }}</p>
+    <ion-button [disabled]="!auth.available() || auth.busy()" (click)="auth.login()">{{ "Se connecter" | translate }}</ion-button>
+    <ion-button fill="outline" [disabled]="!auth.available() || auth.busy()" (click)="auth.register()">{{ "Créer un compte" | translate }}</ion-button>
+    @if (auth.error()) { <p class="error" role="alert">{{ (auth.error()) | translateError }}</p> }
+  } @else {
+    <div class="actions"><ion-button [disabled]="busy()" (click)="newRequest()">{{ "Nouvelle demande" | translate }}</ion-button><ion-button fill="outline" [disabled]="busy()" (click)="load()">{{ "Actualiser" | translate }}</ion-button></div>
+    @if (error()) { <p class="error" role="alert">{{ (error()) | translateError }}</p> }
+    @if (notice()) { <p class="notice" role="status">{{ (notice()) | translate }}</p> }
+    @if (busy()) { <ion-spinner [attr.aria-label]="&quot;Chargement&quot; | translate"></ion-spinner> }
+    @if (formVisible()) {
+      <form class="card" #requestForm="ngForm" (ngSubmit)="send()"><fieldset [disabled]="busy()">
+        <h3>{{ (context() ? 'Signaler une erreur' : 'Votre demande') | translate }}</h3>
+        @if (context(); as result) {
+          <p>{{ "Résultat concerné :" | translate }} <strong>{{ i18n.number(result.observedValue) }}</strong> · {{ result.system | translate }}</p>
+          @if (result.text) { <p lang="ar" dir="rtl">{{ result.text }}</p> }
+          <ion-button fill="clear" [disabled]="busy()" (click)="removeContext()">{{ "Envoyer plutôt une demande générale de correction" | translate }}</ion-button>
+          <label for="report-reason">{{ "Type d’erreur" | translate }}</label><select appLocalizedValidation id="report-reason" name="reason" required [(ngModel)]="reason">
+            <option value="" disabled>{{ "Choisir un motif" | translate }}</option>@for (option of reasonOptions; track option[0]) { <option [value]="option[0]">{{ (option[1]) | translate }}</option> }
+          </select>
+        } @else {
+          <label for="support-category">{{ "Sujet" | translate }}</label><select id="support-category" name="category" [(ngModel)]="category">
+            @for (option of categoryOptions; track option[0]) { <option [value]="option[0]">{{ (option[1]) | translate }}</option> }
+          </select>
+        }
+        <label for="support-subject">{{ "Titre" | translate }}</label><input appLocalizedValidation id="support-subject" name="subject" maxlength="140" required [(ngModel)]="subject">
+        <label for="support-message">{{ "Description" | translate }}</label><textarea appLocalizedValidation id="support-message" name="message" rows="5" minlength="10" maxlength="4000" required [(ngModel)]="message" [placeholder]="&quot;Décrivez le problème et le résultat attendu. Pour un paiement, précisez sa référence et sa date.&quot; | translate"></textarea>
+        <div class="actions"><ion-button type="submit" [disabled]="busy() || requestForm.invalid">{{ "Envoyer" | translate }}</ion-button><ion-button fill="clear" [disabled]="busy()" (click)="formVisible.set(false)">{{ "Annuler" | translate }}</ion-button></div>
+      </fieldset></form>
+    }
+    @if (selected(); as detail) {
+      <article class="card"><h3>{{ detail.ticket.subject }}</h3><p>{{ categories[detail.ticket.category] | translate }} · {{ statuses[detail.ticket.status] | translate }}</p>
+        @if (detail.ticket.reason) { <p>{{ "Motif : {0}" | translate:[(reasons[detail.ticket.reason] | translate)] }}</p> }
+        @if (detail.ticket.context; as result) {
+          <p>{{ "Résultat signalé : {0} · {1}" | translate:[(result.observedValue), ((result.system) | translate)] }}</p><p dir="rtl" lang="ar">{{ result.text }}</p>
+        }
+        @for (message of detail.messages; track message.revision) {
+          <div class="message" [class.from-support]="message.author === 'ADMIN'"><strong>{{ (message.author === 'ADMIN' ? 'Support' : 'Vous') | translate }}</strong> · {{ message.createdAt | localizedDate }}
+            <p>{{ message.body || i18n.t('Statut mis à jour.') }}</p><small>{{ (statuses[message.status]) | translate }}</small>
+          </div>
+        }
+        @if (detail.ticket.status !== 'CLOSED') {
+          <form #replyForm="ngForm" (ngSubmit)="reply()"><label for="support-reply">{{ "Votre réponse" | translate }}</label><textarea appLocalizedValidation id="support-reply" name="response" rows="3" required minlength="10" maxlength="4000" [disabled]="busy()" [(ngModel)]="response"></textarea>
+            <ion-button type="submit" [disabled]="busy() || replyForm.invalid">{{ "Répondre" | translate }}</ion-button>
+          </form>
+        } @else { <p>{{ "Cette demande est clôturée. Vous pouvez créer une nouvelle demande si nécessaire." | translate }}</p> }
+      </article>
+    }
+    <h2 class="section-title">{{ "Mes demandes" | translate }}</h2>
+    @for (ticket of items(); track ticket.id) {
+      <button class="ticket list-item" type="button" [disabled]="busy()" (click)="open(ticket)"><strong>{{ ticket.subject }}</strong><span class="meta">{{ categories[ticket.category] | translate }} · <span class="status" [attr.data-status]="ticket.status">{{ statuses[ticket.status] | translate }}</span></span><small>{{ ticket.updatedAt | localizedDate }}</small></button>
+    } @empty { @if (!busy()) { <p class="empty">{{ "Aucune demande pour le moment." | translate }}</p> } }
+    @if (nextPage() !== null) { <ion-button fill="outline" [disabled]="busy()" (click)="load(true)">{{ "Voir les précédentes" | translate }}</ion-button> }
+  }
+</section>
