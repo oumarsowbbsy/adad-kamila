@@ -26,6 +26,7 @@ import {Camera, CameraResultType, CameraSource} from '@capacitor/camera';
 import {AbjadCalculatorFacade} from '../features/calculator/services/abjad-calculator.facade';
 import {AbjadCalculatorPort} from '../core/ports/abjad-calculator.port';
 import {AbjadApiService} from '../core/services/abjad-api.service';
+import {LanguageSwitcherComponent} from '../shared/components/language-switcher/language-switcher.component';
 import {BrandLogoComponent} from '../shared/components/brand-logo/brand-logo.component';
 import {ArabicKeyboardComponent} from '../shared/components/arabic-keyboard/arabic-keyboard.component';
 import {ReverseSearchComponent, ReverseSearchPrefill} from '../features/reverse-search/reverse-search.component';
@@ -64,7 +65,7 @@ import {deleteSelection, replaceSelection, sanitizeArabicInput, TextEdit} from '
     IonTextarea, IonButton, IonSpinner, ArabicKeyboardComponent,
     ReverseSearchComponent, SearchHistoryComponent, ContributionsComponent, HelpComponent, ReportErrorComponent,
     AccountSettingsComponent, ContactCardComponent, FavoritesComponent, FavoriteButtonComponent,
-    BrandLogoComponent, AnnouncementBannerComponent, DictationButtonComponent, PremiumPaywallComponent
+    BrandLogoComponent, LanguageSwitcherComponent, AnnouncementBannerComponent, DictationButtonComponent, PremiumPaywallComponent
   ],
   providers: [
     AbjadCalculatorFacade,

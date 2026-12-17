@@ -8,6 +8,7 @@
         <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.07.07-1.86 1.86-.07-.07A1.7 1.7 0 0 0 16 18.4a1.7 1.7 0 0 0-1 .99V20h-2v-.61a1.7 1.7 0 0 0-2-1 1.7 1.7 0 0 0-1.88.34l-.07.07-1.86-1.86.07-.07A1.7 1.7 0 0 0 7.6 15a1.7 1.7 0 0 0-.99-1H6v-2h.61a1.7 1.7 0 0 0 1-2 1.7 1.7 0 0 0-.34-1.88L7.2 8.05l1.86-1.86.07.07A1.7 1.7 0 0 0 11 6.6a1.7 1.7 0 0 0 1-.99V5h2v.61a1.7 1.7 0 0 0 2 1 1.7 1.7 0 0 0 1.88-.34l.07-.07 1.86 1.86-.07.07A1.7 1.7 0 0 0 19.4 10a1.7 1.7 0 0 0 .99 1H21v2h-.61a1.7 1.7 0 0 0-.99 2Z" transform="translate(-1 -1)"/>
       </svg>
     </button>
+    <app-language-switcher slot="start"></app-language-switcher>
     <app-notification-bell slot="end"></app-notification-bell>
     <button type="button" slot="end" class="theme-toggle" [class.is-dark]="theme.isDark()"
             [attr.aria-label]="(theme.isDark() ? 'Activer le mode clair' : 'Activer le mode sombre') | translate"
