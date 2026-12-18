@@ -45,7 +45,7 @@ import {FavoritesComponent} from '../features/favorites/favorites.component';
 import {FavoriteButtonComponent} from '../features/favorites/favorite-button.component';
 import {Favorite} from '../core/services/favorites.api';
 
-import {ArabicOcrService} from '../core/services/arabic-ocr.service';
+import {ArabicOcrService, OcrError} from '../core/services/arabic-ocr.service';
 import {DictationButtonComponent} from '../shared/components/dictation-button/dictation-button.component';
 import {hasPremiumIntent, rememberPremiumIntent} from '../features/account/subscription-card.component';
 import {PremiumPaywallComponent} from '../features/account/premium-paywall.component';
@@ -209,7 +209,6 @@ export class HomePage {
   private readonly ocrService = inject(ArabicOcrService);
 
   readonly ocrBusy = signal(false);
-  readonly ocrProgress = signal(0);
   readonly ocrReviewVisible = signal(false);
   readonly ocrImage = signal<string | null>(null);
   readonly ocrText = signal('');
@@ -383,7 +382,6 @@ export class HomePage {
     this.ocrBusy.set(true);
     this.ocrError.set(null);
     this.ocrNotice.set(null);
-    this.ocrProgress.set(0);
     this.keyboardVisible.set(false);
 
     try {
@@ -406,7 +404,7 @@ export class HomePage {
       this.ocrText.set('');
       this.ocrReviewVisible.set(true);
 
-      const text = await this.ocrService.extractText(photo.webPath, progress => this.ocrProgress.set(progress));
+      const text = await this.ocrService.extractText(photo.webPath);
       this.ocrText.set(text);
 
       if (!text) {
@@ -416,7 +414,9 @@ export class HomePage {
       const message = error instanceof Error ? error.message : String(error);
       const cancelled = /cancel|annul/i.test(message);
 
-      if (!cancelled) {
+      if (error instanceof OcrError) {
+        this.ocrError.set(error.message);
+      } else if (!cancelled) {
         this.ocrError.set('Impossible de lire cette image. Vérifiez les autorisations et essayez avec une photo nette.');
       }
     } finally {
