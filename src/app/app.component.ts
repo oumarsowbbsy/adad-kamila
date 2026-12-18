@@ -2,6 +2,7 @@ import {computed, inject as languageInject, signal} from '@angular/core';
 import {AuthService} from './core/services/auth.service';
 import {isNativeApp} from './core/server';
 import {WebAccessGateComponent} from './features/web-access/web-access-gate.component';
+import {SubscriptionLink} from './features/web-access/subscription-link';
 import {LanguageService} from './core/services/language.service';
 import {ThemeService} from './core/services/theme.service';
 import {ScreenProtectionService} from './core/services/screen-protection.service';
@@ -29,6 +30,7 @@ export class AppComponent {
   constructor() {
     // Clavier du téléphone ouvert : la barre de navigation et les boutons collés en bas cachaient le champ
     // en cours de saisie (retour du 08/12/2026). La classe sert aux styles de src/theme/shell.scss.
+    if (!isNativeApp) languageInject(SubscriptionLink).start();
     const root = document.documentElement;
     if (Capacitor.isNativePlatform()) {
       void Keyboard.addListener('keyboardWillShow', () => root.classList.add('ak-keyboard-open'));

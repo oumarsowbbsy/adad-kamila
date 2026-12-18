@@ -15,6 +15,8 @@ import { AppComponent } from './app/app.component';
 import { AuthService } from './app/core/services/auth.service';
 import { authInterceptor } from './app/core/interceptors/auth.interceptor';
 import { serverUrlInterceptor } from './app/core/interceptors/server-url.interceptor';
+import { isNativeApp } from './app/core/server';
+import { stashSubscriptionLink } from './app/core/subscription-page';
 
 /** Durée minimale de l'écran d'accueil, pour que l'animation se joue en entier. */
 const SPLASH_MIN_MS = 2600;
@@ -32,6 +34,8 @@ function hideSplash(): void {
 }
 
 async function startApplication(): Promise<void> {
+  // Lien « S'abonner sur le site » de l'application iPhone : le code doit survivre à la vérification de connexion.
+  if (!isNativeApp) stashSubscriptionLink();
   const auth = new AuthService();
   await auth.initialize();
 

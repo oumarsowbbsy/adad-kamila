@@ -46,7 +46,8 @@ interface LanguageOption { code: Language; label: string; }
           <svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice"><path fill="#012169" d="M0 0h60v30H0z"/><path stroke="#fff" stroke-width="6" d="m0 0 60 30M60 0 0 30"/><path stroke="#C8102E" stroke-width="2.5" d="m0 0 60 30M60 0 0 30"/><path stroke="#fff" stroke-width="10" d="M30 0v30M0 15h60"/><path stroke="#C8102E" stroke-width="6" d="M30 0v30M0 15h60"/></svg>
         }
         @case ('ar') {
-          <svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice"><path fill="#C1272D" d="M0 0h30v20H0z"/><path fill="none" stroke="#006233" stroke-width="1.1" stroke-linejoin="miter" d="M15 5l2.94 9.05-7.7-5.6h9.52l-7.7 5.6z"/></svg>
+          <!-- Pas de drapeau de pays pour l'arabe : un « ع » doré, neutre. -->
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#1f3a2e"/><circle cx="12" cy="12" r="10.6" fill="none" stroke="#d4b26a" stroke-width="0.8"/><text x="12" y="11.4" fill="#e6c886" font-size="13" font-weight="700" text-anchor="middle" dominant-baseline="middle" font-family="'Noto Naskh Arabic', 'Geeza Pro', 'Damascus', serif">ع</text></svg>
         }
       }
     </span>

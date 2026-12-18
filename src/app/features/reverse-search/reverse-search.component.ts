@@ -159,8 +159,6 @@ export class ReverseSearchComponent implements OnInit {
     {value: 'COMBINATIONS', label: 'Combinaison'},
     {value: 'EXPRESSIONS' as PublishedCategory, label: 'Expression'}
   ];
-  /** Version Play Store : pas d'invitation à s'abonner. */
-
   /** « S'abonner » dans la fenêtre Premium, compte connecté : ouvre le paiement de la carte Premium. */
   subscribeFromPaywall(): void {
     this.paywallOpen.set(false);
